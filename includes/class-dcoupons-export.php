@@ -33,40 +33,26 @@ class DCoupons_Export {
             'post_type'      => 'shop_coupon',
             'post_status'    => 'publish',
             'posts_per_page' => $limit,
-            'meta_query'     => array('relation' => 'AND'),
             'fields'         => 'ids',
         );
 
-        $has_date_filter = false;
-
         if (!empty($filters['date_from']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_from'])) {
-            $args['meta_query'][] = array(
-                'key'     => '_dcoupons_created',
-                'value'   => $filters['date_from'] . ' 00:00:00',
-                'compare' => '>=',
-            );
-            $has_date_filter = true;
+            $args['date_query']['after'] = $filters['date_from'] . ' 00:00:00';
+            $args['date_query']['inclusive'] = true;
         }
 
         if (!empty($filters['date_to']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_to'])) {
-            $args['meta_query'][] = array(
-                'key'     => '_dcoupons_created',
-                'value'   => $filters['date_to'] . ' 23:59:59',
-                'compare' => '<=',
-            );
-            $has_date_filter = true;
+            $args['date_query']['before'] = $filters['date_to'] . ' 23:59:59';
+            $args['date_query']['inclusive'] = true;
         }
 
         if (!empty($filters['batch_id'])) {
-            $args['meta_query'][] = array(
-                'key'     => '_dcoupons_batch',
-                'value'   => sanitize_text_field($filters['batch_id']),
-                'compare' => '=',
-            );
-        } elseif (!$has_date_filter) {
-            $args['meta_query'][] = array(
-                'key'     => '_dcoupons_batch',
-                'compare' => 'EXISTS',
+            $args['meta_query'] = array(
+                array(
+                    'key'     => '_dcoupons_batch',
+                    'value'   => sanitize_text_field($filters['batch_id']),
+                    'compare' => '=',
+                ),
             );
         }
 
@@ -213,7 +199,7 @@ class DCoupons_Export {
             $coupon      = new WC_Coupon($id);
             $expiry      = $coupon->get_date_expires();
             $expiry_text = $expiry ? $expiry->date('d/m/Y') : __('Không giới hạn', 'd-coupons');
-            $created     = $coupon->get_meta('_dcoupons_created');
+            $created     = $coupon->get_meta('_dcoupons_created') ?: get_the_date('Y-m-d H:i:s', $id);
             $batch       = $coupon->get_meta('_dcoupons_batch');
             $order_info  = $this->get_coupon_order_info($coupon);
 
