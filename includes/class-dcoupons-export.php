@@ -1,0 +1,203 @@
+<?php
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+class DCoupons_Export {
+
+    private static $instance = null;
+
+    public static function instance() {
+        if (null === self::$instance) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+
+    private function __construct() {
+        add_action('wp_ajax_dcoupons_export_preview', array($this, 'ajax_preview'));
+        add_action('admin_init', array($this, 'handle_csv_download'));
+    }
+
+    public function get_available_batches() {
+        global $wpdb;
+        return $wpdb->get_col(
+            "SELECT DISTINCT meta_value FROM {$wpdb->postmeta}
+             WHERE meta_key = '_dcoupons_batch'
+             ORDER BY meta_value DESC"
+        );
+    }
+
+    public function get_filtered_coupons($filters = array(), $limit = -1) {
+        $args = array(
+            'post_type'      => 'shop_coupon',
+            'post_status'    => 'publish',
+            'posts_per_page' => $limit,
+            'meta_query'     => array(
+                'relation' => 'AND',
+                array(
+                    'key'     => '_dcoupons_created',
+                    'compare' => 'EXISTS',
+                ),
+            ),
+            'fields' => 'ids',
+        );
+
+        if (!empty($filters['date_from']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_from'])) {
+            $args['meta_query'][] = array(
+                'key'     => '_dcoupons_created',
+                'value'   => $filters['date_from'] . ' 00:00:00',
+                'compare' => '>=',
+                'type'    => 'DATETIME',
+            );
+        }
+
+        if (!empty($filters['date_to']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_to'])) {
+            $args['meta_query'][] = array(
+                'key'     => '_dcoupons_created',
+                'value'   => $filters['date_to'] . ' 23:59:59',
+                'compare' => '<=',
+                'type'    => 'DATETIME',
+            );
+        }
+
+        if (!empty($filters['batch_id'])) {
+            $args['meta_query'][] = array(
+                'key'     => '_dcoupons_batch',
+                'value'   => sanitize_text_field($filters['batch_id']),
+                'compare' => '=',
+            );
+        }
+
+        if (!empty($filters['prefix'])) {
+            $args['s'] = sanitize_text_field($filters['prefix']);
+        }
+
+        $coupon_ids = get_posts($args);
+
+        if (!empty($filters['status']) && $filters['status'] !== 'all') {
+            $coupon_ids = array_filter($coupon_ids, function ($id) use ($filters) {
+                $coupon = new WC_Coupon($id);
+                return $this->get_coupon_status_key($coupon) === $filters['status'];
+            });
+            $coupon_ids = array_values($coupon_ids);
+        }
+
+        return $coupon_ids;
+    }
+
+    private function get_coupon_status_key($coupon) {
+        $expiry = $coupon->get_date_expires();
+        if ($expiry && $expiry->getTimestamp() < time()) {
+            return 'expired';
+        }
+        $limit = $coupon->get_usage_limit();
+        $used  = $coupon->get_usage_count();
+        if ($limit > 0 && $used >= $limit) {
+            return 'exhausted';
+        }
+        if ($used > 0) {
+            return 'used';
+        }
+        return 'active';
+    }
+
+    public function ajax_preview() {
+        check_ajax_referer('dcoupons_ajax', 'nonce');
+
+        if (!current_user_can('manage_woocommerce')) {
+            wp_send_json_error('Permission denied');
+        }
+
+        $filters    = $this->sanitize_filters($_POST);
+        $coupon_ids = $this->get_filtered_coupons($filters, 5000);
+        $total      = count($coupon_ids);
+
+        $sample = array();
+        foreach (array_slice($coupon_ids, 0, 5) as $id) {
+            $c = new WC_Coupon($id);
+            $sample[] = array(
+                'code'   => $c->get_code(),
+                'amount' => $c->get_amount(),
+                'type'   => $c->get_discount_type(),
+                'status' => dcoupons_get_coupon_status_text($c),
+            );
+        }
+
+        wp_send_json_success(array('count' => $total, 'sample' => $sample));
+    }
+
+    public function handle_csv_download() {
+        if (!isset($_GET['dcoupons_export_csv'])) {
+            return;
+        }
+        if (!wp_verify_nonce($_GET['_wpnonce'] ?? '', 'dcoupons_export_csv')) {
+            wp_die(__('Nonce verification failed', 'd-coupons'));
+        }
+        if (!current_user_can('manage_woocommerce')) {
+            wp_die(__('Permission denied', 'd-coupons'));
+        }
+
+        $filters    = $this->sanitize_filters($_GET);
+        $coupon_ids = $this->get_filtered_coupons($filters);
+
+        $filename = 'dcoupons_export_' . wp_date('Y-m-d_H-i-s') . '.csv';
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        $output = fopen('php://output', 'w');
+        fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
+
+        fputcsv($output, array(
+            __('Ma Coupon', 'd-coupons'),
+            __('Loai giam gia', 'd-coupons'),
+            __('Gia tri', 'd-coupons'),
+            __('Het han', 'd-coupons'),
+            __('Da su dung', 'd-coupons'),
+            __('Gioi han', 'd-coupons'),
+            __('Trang thai', 'd-coupons'),
+            __('Batch', 'd-coupons'),
+            __('Ngay tao', 'd-coupons'),
+        ));
+
+        foreach ($coupon_ids as $id) {
+            $coupon      = new WC_Coupon($id);
+            $expiry      = $coupon->get_date_expires();
+            $expiry_text = $expiry ? $expiry->date('d/m/Y') : __('Khong gioi han', 'd-coupons');
+            $created     = $coupon->get_meta('_dcoupons_created');
+            $batch       = $coupon->get_meta('_dcoupons_batch');
+
+            $discount_types = dcoupons_get_discount_type_options();
+
+            fputcsv($output, array(
+                $coupon->get_code(),
+                $discount_types[$coupon->get_discount_type()] ?? $coupon->get_discount_type(),
+                $coupon->get_discount_type() === 'percent'
+                    ? $coupon->get_amount() . '%'
+                    : dcoupons_format_currency($coupon->get_amount()),
+                $expiry_text,
+                $coupon->get_usage_count(),
+                $coupon->get_usage_limit() ?: __('Khong gioi han', 'd-coupons'),
+                dcoupons_get_coupon_status_text($coupon),
+                $batch ?: '-',
+                $created ? wp_date('d/m/Y H:i', strtotime($created)) : '-',
+            ));
+        }
+
+        fclose($output);
+        exit;
+    }
+
+    private function sanitize_filters($data) {
+        return array(
+            'date_from' => !empty($data['date_from']) ? sanitize_text_field($data['date_from']) : '',
+            'date_to'   => !empty($data['date_to']) ? sanitize_text_field($data['date_to']) : '',
+            'batch_id'  => !empty($data['batch_id']) ? sanitize_text_field($data['batch_id']) : '',
+            'prefix'    => !empty($data['prefix']) ? sanitize_text_field($data['prefix']) : '',
+            'status'    => !empty($data['status']) ? sanitize_text_field($data['status']) : 'all',
+        );
+    }
+}

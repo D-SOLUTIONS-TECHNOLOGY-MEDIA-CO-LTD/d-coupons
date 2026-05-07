@@ -76,4 +76,74 @@ jQuery(document).ready(function($) {
     });
     
     updatePreview();
+
+    // === Export Page ===
+    $('.dcoupons-datepicker').datepicker({
+        dateFormat: 'yy-mm-dd',
+        changeMonth: true,
+        changeYear: true,
+        maxDate: 0
+    });
+
+    function getExportFilters() {
+        return {
+            date_from: $('#export-date-from').val(),
+            date_to: $('#export-date-to').val(),
+            batch_id: $('#export-batch').val(),
+            prefix: $('#export-prefix').val(),
+            status: $('#export-status').val()
+        };
+    }
+
+    $('#dcoupons-preview-btn').click(function() {
+        var $btn = $(this);
+        $btn.prop('disabled', true).text('Dang tai...');
+
+        $.post(dcoupons_ajax.ajax_url, $.extend({
+            action: 'dcoupons_export_preview',
+            nonce: dcoupons_ajax.nonce
+        }, getExportFilters()), function(response) {
+            $btn.prop('disabled', false).text('Xem truoc');
+
+            if (!response.success) {
+                alert(response.data || 'Error');
+                return;
+            }
+
+            var data = response.data;
+            $('#dcoupons-preview-total').text('(' + data.count + ' coupon)');
+            $('#dcoupons-export-count').text(data.count + ' coupon tim thay');
+
+            var $tbody = $('#dcoupons-preview-table tbody').empty();
+            if (data.sample.length === 0) {
+                $tbody.append('<tr><td colspan="4">Khong tim thay coupon nao.</td></tr>');
+                $('#dcoupons-export-btn').prop('disabled', true);
+            } else {
+                $.each(data.sample, function(i, row) {
+                    var $row = $('<tr>');
+                    $row.append($('<td>').append($('<code>').text(row.code)));
+                    $row.append($('<td>').text(row.amount));
+                    $row.append($('<td>').text(row.type));
+                    $row.append($('<td>').text(row.status));
+                    $tbody.append($row);
+                });
+                if (data.count > 5) {
+                    $tbody.append('<tr><td colspan="4"><em>... va ' + (data.count - 5) + ' coupon khac</em></td></tr>');
+                }
+                $('#dcoupons-export-btn').prop('disabled', false);
+            }
+            $('#dcoupons-preview-result').show();
+        }).fail(function() {
+            $btn.prop('disabled', false).text('Xem truoc');
+            alert('Loi ket noi. Vui long thu lai.');
+        });
+    });
+
+    $('#dcoupons-export-btn').click(function() {
+        var filters = getExportFilters();
+        var baseUrl = $('#dcoupons-export-base-url').val();
+        var nonce = $('#dcoupons-export-nonce').val();
+        var params = $.param($.extend(filters, { _wpnonce: nonce }));
+        window.location.href = baseUrl + '&' + params;
+    });
 });

@@ -57,6 +57,16 @@ class DCoupons_Admin {
             array($this, 'update_page')
         );
         
+        // Sub menu - Export
+        add_submenu_page(
+            'woocommerce',
+            __('Export Mã Coupon', 'd-coupons'),
+            __('└ Export Mã', 'd-coupons'),
+            'manage_woocommerce',
+            'd-coupons-export',
+            array($this, 'export_page')
+        );
+
         // Sub menu - History
         add_submenu_page(
             'woocommerce',
@@ -84,7 +94,13 @@ class DCoupons_Admin {
             array(),
             DCOUPONS_VERSION
         );
-        
+
+        // jQuery UI Datepicker for export page
+        if (strpos($hook, 'd-coupons-export') !== false) {
+            wp_enqueue_script('jquery-ui-datepicker');
+            wp_enqueue_style('wp-jquery-ui-dialog');
+        }
+
         // JavaScript
         wp_enqueue_script(
             'dcoupons-admin',
@@ -133,6 +149,13 @@ class DCoupons_Admin {
         include DCOUPONS_PLUGIN_PATH . 'templates/admin-update.php';
     }
     
+    /**
+     * Export page - Xuất mã coupon
+     */
+    public function export_page() {
+        include DCOUPONS_PLUGIN_PATH . 'templates/admin-export.php';
+    }
+
     /**
      * History page - Lịch sử tạo coupon
      */

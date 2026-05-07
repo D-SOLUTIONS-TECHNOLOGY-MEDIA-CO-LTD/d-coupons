@@ -126,6 +126,7 @@ class DCoupons_Plugin {
         if (is_admin()) {
             require_once DCOUPONS_PLUGIN_PATH . 'includes/class-dcoupons-admin.php';
             require_once DCOUPONS_PLUGIN_PATH . 'includes/class-dcoupons-ajax.php';
+            require_once DCOUPONS_PLUGIN_PATH . 'includes/class-dcoupons-export.php';
         }
     }
 
@@ -140,6 +141,7 @@ class DCoupons_Plugin {
         if (is_admin()) {
             DCoupons_Admin::instance();
             DCoupons_Ajax::instance();
+            DCoupons_Export::instance();
         }
     }
 
