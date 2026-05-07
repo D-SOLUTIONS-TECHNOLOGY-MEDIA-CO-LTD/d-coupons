@@ -8,39 +8,30 @@ if (!defined('ABSPATH')) {
 }
 
 class DCoupons_Core {
-    
+
     private static $instance = null;
-    
+
     public static function instance() {
         if (null === self::$instance) {
             self::$instance = new self();
         }
         return self::$instance;
     }
-    
+
     private function __construct() {
         $this->init_hooks();
     }
-    
+
     private function init_hooks() {
-        // Add custom column to coupons list
         add_filter('manage_edit-shop_coupon_columns', array($this, 'add_custom_columns'));
         add_action('manage_shop_coupon_posts_custom_column', array($this, 'custom_column_content'), 10, 2);
-        
-        // Add bulk actions
         add_filter('bulk_actions-edit-shop_coupon', array($this, 'add_bulk_actions'));
         add_filter('handle_bulk_actions-edit-shop_coupon', array($this, 'handle_bulk_actions'), 10, 3);
-        
-        // Add dashboard widget
         add_action('wp_dashboard_setup', array($this, 'add_dashboard_widget'));
-        
-        // Admin notices
         add_action('admin_notices', array($this, 'bulk_action_notices'));
-        
-        // Admin footer text
         add_filter('admin_footer_text', array($this, 'admin_footer_text'));
     }
-    
+
     /**
      * Tạo bulk coupons với cấu hình tùy biến
      */
@@ -49,195 +40,61 @@ class DCoupons_Core {
             return false;
         }
 
-        // Check rate limit
         $this->check_rate_limit();
 
         $created_coupons = [];
         $batch_id = date('Y-m-d_H-i-s');
 
-        foreach ($dcoupons_count as $coupon_id) {
-            $coupon = new WC_Coupon($coupon_id);
-            if ($coupon->get_usage_count() > 0) {
-                $used_coupons++;
-            }
-        }
-        
-        $usage_rate = $total_dcoupons > 0 ? round(($used_coupons / $total_dcoupons) * 100, 1) : 0;
-        
-        // Recent batches
-        $recent_batches = get_posts(array(
-            'post_type' => 'shop_coupon',
-            'post_status' => 'publish',
-            'posts_per_page' => 50,
-            'meta_query' => array(
-                array(
-                    'key' => '_dcoupons_batch',
-                    'compare' => 'EXISTS'
-                )
-            ),
-            'meta_key' => '_dcoupons_created',
-            'orderby' => 'meta_value',
-            'order' => 'DESC'
-        ));
-        
-        $batches = array();
-        foreach ($recent_batches as $coupon) {
-            $batch = get_post_meta($coupon->ID, '_dcoupons_batch', true);
-            if (!isset($batches[$batch])) {
-                $batches[$batch] = 0;
-            }
-            $batches[$batch]++;
-        }
-        
-        include DCOUPONS_PLUGIN_PATH . 'templates/dashboard-widget.php';
-    }
-    
-    /**
-     * Bulk action notices
-     */
-    public function bulk_action_notices() {
-        if (isset($_GET['dcoupons_exported'])) {
-            $count = intval($_GET['dcoupons_exported']);
-            echo '<div class="notice notice-success is-dismissible">
-                    <p>✅ ' . sprintf(__('Đã xuất %d coupons thành file CSV!', 'd-coupons'), $count) . '</p>
-                  </div>';
-        }
-    }
-    
-    /**
-     * Admin footer text
-     */
-    public function admin_footer_text($text) {
-        $current_screen = get_current_screen();
-        if (strpos($current_screen->id, 'd-coupons') !== false) {
-            return $text . ' | <em>D-Coupons v' . DCOUPONS_VERSION . ' - Powered by AI Assistant</em>';
-        }
-        return $text;
-    }
-    
-    /**
-     * Validate coupon config
-     */
-    private function validate_config($config) {
-        $errors = [];
-        
-        if (empty($config['prefix'])) {
-            $errors[] = __('Prefix không được để trống', 'd-coupons');
-        }
-        
-        if ($config['quantity'] <= 0) {
-            $errors[] = __('Số lượng phải lớn hơn 0', 'd-coupons');
-        }
-        
-        if ($config['quantity'] > apply_filters('dcoupons_max_coupons_per_batch', 1000)) {
-            $errors[] = sprintf(__('Số lượng không được vượt quá %d', 'd-coupons'), apply_filters('dcoupons_max_coupons_per_batch', 1000));
-        }
-        
-        if ($config['amount'] < 0) {
-            $errors[] = __('Giá trị giảm giá không được âm', 'd-coupons');
-        }
-        
-        if ($config['discount_type'] === 'percent' && $config['amount'] > 100) {
-            $errors[] = __('Giảm giá phần trăm không được vượt quá 100%', 'd-coupons');
-        }
-        
-        return $errors;
-    }
-    
-    /**
-     * Check rate limit
-     */
-    private function check_rate_limit() {
-        $last_creation = get_transient('dcoupons_last_creation_' . get_current_user_id());
-        $min_interval = apply_filters('dcoupons_rate_limit_interval', 30); // 30 giây
-        
-        if ($last_creation && (time() - $last_creation) < $min_interval) {
-            wp_die(sprintf(__('Vui lòng đợi %d giây trước khi tạo batch mới.', 'd-coupons'), $min_interval));
-        }
-        
-        set_transient('dcoupons_last_creation_' . get_current_user_id(), time(), $min_interval);
-    }
-    
-    /**
-     * Save to history
-     */
-    private function save_to_history($batch_id, $created_coupons, $configs) {
-        global $wpdb;
-        
-        $table_name = $wpdb->prefix . 'dcoupons_history';
-        
-        $wpdb->insert(
-            $table_name,
-            array(
-                'batch_id' => $batch_id,
-                'coupon_count' => count($created_coupons),
-                'configs' => wp_json_encode($configs),
-                'created_by' => get_current_user_id(),
-                'created_at' => current_time('mysql')
-            ),
-            array('%s', '%d', '%s', '%d', '%s')
-        );
-    }
-} ($configs as $index => $config) {
-            // Validate config
+        foreach ($configs as $index => $config) {
             $errors = $this->validate_config($config);
             if (!empty($errors)) {
                 wp_die('Config validation failed: ' . implode(', ', $errors));
             }
 
             for ($i = 1; $i <= $config['quantity']; $i++) {
-                // Tạo unique code theo format
                 $random_code = dcoupons_generate_random_string($config['code_length']);
                 $coupon_code = $config['prefix'] . $config['separator'] . $random_code;
-                
-                // Kiểm tra trùng lặp
+
                 $attempts = 0;
                 while (get_page_by_title($coupon_code, OBJECT, 'shop_coupon') && $attempts < 10) {
                     $random_code = dcoupons_generate_random_string($config['code_length']);
                     $coupon_code = $config['prefix'] . $config['separator'] . $random_code;
                     $attempts++;
                 }
-                
-                // Tạo coupon object
+
                 $coupon = new WC_Coupon();
                 $coupon->set_code($coupon_code);
                 $coupon->set_discount_type($config['discount_type']);
                 $coupon->set_amount($config['amount']);
                 $coupon->set_description($config['description']);
-                
-                // Set expiry date
+
                 if (!empty($config['expiry_date'])) {
                     $coupon->set_date_expires($config['expiry_date']);
                 }
-                
-                // Set usage limits
+
                 if ($config['usage_limit'] > 0) {
                     $coupon->set_usage_limit($config['usage_limit']);
                 }
                 if ($config['usage_limit_per_user'] > 0) {
                     $coupon->set_usage_limit_per_user($config['usage_limit_per_user']);
                 }
-                
+
                 $coupon->set_individual_use($config['individual_use']);
-                
-                // Minimum amount
+
                 if ($config['minimum_amount'] > 0) {
                     $coupon->set_minimum_amount($config['minimum_amount']);
                 }
 
-                // Gán cho sản phẩm cụ thể - chỉ config đầu tiên
                 if ($index === 0 && !empty($assign_product_id)) {
                     $coupon->set_product_ids(array($assign_product_id));
                 }
 
-                // Meta data để tracking
                 $coupon->add_meta_data('_dcoupons_created', current_time('mysql'));
                 $coupon->add_meta_data('_dcoupons_config_index', $index);
                 $coupon->add_meta_data('_dcoupons_batch', $batch_id);
 
-                // Lưu coupon
                 $coupon_id = $coupon->save();
-                
+
                 if ($coupon_id) {
                     $created_coupons[] = [
                         'code' => $coupon_code,
@@ -251,12 +108,11 @@ class DCoupons_Core {
             }
         }
 
-        // Save to history
         $this->save_to_history($batch_id, $created_coupons, $configs);
 
         return $created_coupons;
     }
-    
+
     /**
      * Cập nhật sản phẩm cho coupon đã tồn tại
      */
@@ -265,7 +121,6 @@ class DCoupons_Core {
             return false;
         }
 
-        // Tìm tất cả coupons có prefix
         $coupons = get_posts(array(
             'post_type' => 'shop_coupon',
             'post_status' => 'publish',
@@ -278,18 +133,16 @@ class DCoupons_Core {
 
         foreach ($coupons as $coupon_post) {
             $coupon_code = $coupon_post->post_title;
-            
-            // Kiểm tra nếu coupon code có chứa prefix
+
             if (strpos($coupon_code, $coupon_prefix) === 0) {
                 $coupon = new WC_Coupon($coupon_post->ID);
-                
-                // Cập nhật product IDs
+
                 $current_products = $coupon->get_product_ids();
                 if (!in_array($product_id, $current_products)) {
                     $current_products[] = $product_id;
                     $coupon->set_product_ids($current_products);
                     $coupon->save();
-                    
+
                     $updated_count++;
                     $updated_coupons[] = [
                         'code' => $coupon_code,
@@ -304,7 +157,7 @@ class DCoupons_Core {
             'coupons' => $updated_coupons
         ];
     }
-    
+
     /**
      * Export coupons ra file CSV
      */
@@ -312,21 +165,18 @@ class DCoupons_Core {
         $upload_dir = wp_upload_dir();
         $file_name = $filename_prefix . '_' . date('Y-m-d_H-i-s') . '.csv';
         $file_path = $upload_dir['path'] . '/' . $file_name;
-        
+
         $file = fopen($file_path, 'w');
-        
-        // Header CSV với BOM cho Excel
+
         fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
-        
-        // Header columns
+
         fputcsv($file, ['Coupon Code', 'Amount', 'Type', 'Discount Type', 'Expiry Date', 'Assigned Product ID', 'Status']);
-        
-        // Data rows
+
         foreach ($coupons as $coupon) {
             $coupon_obj = new WC_Coupon($coupon['id']);
             $expiry = $coupon_obj->get_date_expires();
             $expiry_formatted = $expiry ? $expiry->date('d/m/Y') : 'Không giới hạn';
-            
+
             fputcsv($file, [
                 $coupon['code'],
                 number_format($coupon['amount']),
@@ -337,30 +187,23 @@ class DCoupons_Core {
                 'Active'
             ]);
         }
-        
+
         fclose($file);
-        
-        // Return file URL
+
         return $upload_dir['url'] . '/' . $file_name;
     }
-    
-    /**
-     * Add custom columns
-     */
+
     public function add_custom_columns($columns) {
         $columns['dcoupons_info'] = __('D-Coupons Info', 'd-coupons');
         return $columns;
     }
-    
-    /**
-     * Custom column content
-     */
+
     public function custom_column_content($column, $post_id) {
         if ($column === 'dcoupons_info') {
             $coupon = new WC_Coupon($post_id);
             $created_date = $coupon->get_meta('_dcoupons_created');
             $batch = $coupon->get_meta('_dcoupons_batch');
-            
+
             if ($created_date) {
                 echo '<small>🎯 D-Coupons<br>';
                 echo '📅 ' . date('d/m/Y H:i', strtotime($created_date));
@@ -373,19 +216,13 @@ class DCoupons_Core {
             }
         }
     }
-    
-    /**
-     * Add bulk actions
-     */
+
     public function add_bulk_actions($actions) {
         $actions['dcoupons_assign_product'] = __('Gán cho sản phẩm (D-Coupons)', 'd-coupons');
         $actions['dcoupons_export_selected'] = __('Xuất CSV đã chọn (D-Coupons)', 'd-coupons');
         return $actions;
     }
-    
-    /**
-     * Handle bulk actions
-     */
+
     public function handle_bulk_actions($redirect_to, $doaction, $post_ids) {
         if ($doaction === 'dcoupons_assign_product') {
             $redirect_to = add_query_arg([
@@ -394,22 +231,19 @@ class DCoupons_Core {
                 'coupon_ids' => implode(',', $post_ids)
             ], admin_url('admin.php'));
         }
-        
+
         if ($doaction === 'dcoupons_export_selected') {
             $coupons = $this->prepare_selected_coupons($post_ids);
             $file_url = $this->export_to_csv($coupons, 'selected_coupons');
             $redirect_to = add_query_arg('dcoupons_exported', count($post_ids), $redirect_to);
         }
-        
+
         return $redirect_to;
     }
-    
-    /**
-     * Prepare selected coupons for export
-     */
+
     private function prepare_selected_coupons($post_ids) {
         $coupons = [];
-        
+
         foreach ($post_ids as $post_id) {
             $coupon = new WC_Coupon($post_id);
             $coupons[] = [
@@ -421,13 +255,10 @@ class DCoupons_Core {
                 'assigned_product' => null
             ];
         }
-        
+
         return $coupons;
     }
-    
-    /**
-     * Add dashboard widget
-     */
+
     public function add_dashboard_widget() {
         wp_add_dashboard_widget(
             'dcoupons_stats',
@@ -435,12 +266,8 @@ class DCoupons_Core {
             array($this, 'dashboard_widget_content')
         );
     }
-    
-    /**
-     * Dashboard widget content
-     */
+
     public function dashboard_widget_content() {
-        // Get D-Coupons statistics
         $dcoupons_count = get_posts(array(
             'post_type' => 'shop_coupon',
             'post_status' => 'publish',
@@ -453,8 +280,115 @@ class DCoupons_Core {
             ),
             'fields' => 'ids'
         ));
-        
+
         $total_dcoupons = count($dcoupons_count);
         $used_coupons = 0;
-        
-        foreach
+
+        foreach ($dcoupons_count as $coupon_id) {
+            $coupon = new WC_Coupon($coupon_id);
+            if ($coupon->get_usage_count() > 0) {
+                $used_coupons++;
+            }
+        }
+
+        $usage_rate = $total_dcoupons > 0 ? round(($used_coupons / $total_dcoupons) * 100, 1) : 0;
+
+        $recent_batches = get_posts(array(
+            'post_type' => 'shop_coupon',
+            'post_status' => 'publish',
+            'posts_per_page' => 50,
+            'meta_query' => array(
+                array(
+                    'key' => '_dcoupons_batch',
+                    'compare' => 'EXISTS'
+                )
+            ),
+            'meta_key' => '_dcoupons_created',
+            'orderby' => 'meta_value',
+            'order' => 'DESC'
+        ));
+
+        $batches = array();
+        foreach ($recent_batches as $coupon) {
+            $batch = get_post_meta($coupon->ID, '_dcoupons_batch', true);
+            if (!isset($batches[$batch])) {
+                $batches[$batch] = 0;
+            }
+            $batches[$batch]++;
+        }
+
+        include DCOUPONS_PLUGIN_PATH . 'templates/dashboard-widget.php';
+    }
+
+    public function bulk_action_notices() {
+        if (isset($_GET['dcoupons_exported'])) {
+            $count = intval($_GET['dcoupons_exported']);
+            echo '<div class="notice notice-success is-dismissible">
+                    <p>✅ ' . sprintf(__('Đã xuất %d coupons thành file CSV!', 'd-coupons'), $count) . '</p>
+                  </div>';
+        }
+    }
+
+    public function admin_footer_text($text) {
+        $current_screen = get_current_screen();
+        if (strpos($current_screen->id, 'd-coupons') !== false) {
+            return $text . ' | <em>D-Coupons v' . DCOUPONS_VERSION . ' - Powered by AI Assistant</em>';
+        }
+        return $text;
+    }
+
+    private function validate_config($config) {
+        $errors = [];
+
+        if (empty($config['prefix'])) {
+            $errors[] = __('Prefix không được để trống', 'd-coupons');
+        }
+
+        if ($config['quantity'] <= 0) {
+            $errors[] = __('Số lượng phải lớn hơn 0', 'd-coupons');
+        }
+
+        if ($config['quantity'] > apply_filters('dcoupons_max_coupons_per_batch', 1000)) {
+            $errors[] = sprintf(__('Số lượng không được vượt quá %d', 'd-coupons'), apply_filters('dcoupons_max_coupons_per_batch', 1000));
+        }
+
+        if ($config['amount'] < 0) {
+            $errors[] = __('Giá trị giảm giá không được âm', 'd-coupons');
+        }
+
+        if ($config['discount_type'] === 'percent' && $config['amount'] > 100) {
+            $errors[] = __('Giảm giá phần trăm không được vượt quá 100%', 'd-coupons');
+        }
+
+        return $errors;
+    }
+
+    private function check_rate_limit() {
+        $last_creation = get_transient('dcoupons_last_creation_' . get_current_user_id());
+        $min_interval = apply_filters('dcoupons_rate_limit_interval', 30);
+
+        if ($last_creation && (time() - $last_creation) < $min_interval) {
+            wp_die(sprintf(__('Vui lòng đợi %d giây trước khi tạo batch mới.', 'd-coupons'), $min_interval));
+        }
+
+        set_transient('dcoupons_last_creation_' . get_current_user_id(), time(), $min_interval);
+    }
+
+    private function save_to_history($batch_id, $created_coupons, $configs) {
+        global $wpdb;
+
+        $table_name = $wpdb->prefix . 'dcoupons_history';
+
+        $wpdb->insert(
+            $table_name,
+            array(
+                'batch_id' => $batch_id,
+                'coupon_count' => count($created_coupons),
+                'configs' => wp_json_encode($configs),
+                'created_by' => get_current_user_id(),
+                'created_at' => current_time('mysql')
+            ),
+            array('%s', '%d', '%s', '%d', '%s')
+        );
+    }
+}
