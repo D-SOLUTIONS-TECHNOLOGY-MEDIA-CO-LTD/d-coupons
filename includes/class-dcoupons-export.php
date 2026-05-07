@@ -36,14 +36,18 @@ class DCoupons_Export {
             'fields'         => 'ids',
         );
 
-        if (!empty($filters['date_from']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_from'])) {
-            $args['date_query']['after'] = $filters['date_from'] . ' 00:00:00';
-            $args['date_query']['inclusive'] = true;
-        }
+        $has_date = !empty($filters['date_from']) || !empty($filters['date_to']);
+        if ($has_date) {
+            $date_from = (!empty($filters['date_from']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_from']))
+                ? $filters['date_from'] . ' 00:00:00' : '1970-01-01 00:00:00';
+            $date_to = (!empty($filters['date_to']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_to']))
+                ? $filters['date_to'] . ' 23:59:59' : current_time('mysql');
 
-        if (!empty($filters['date_to']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_to'])) {
-            $args['date_query']['before'] = $filters['date_to'] . ' 23:59:59';
-            $args['date_query']['inclusive'] = true;
+            $used_ids = $this->get_coupon_ids_used_in_period($date_from, $date_to);
+            if (empty($used_ids)) {
+                return array();
+            }
+            $args['post__in'] = $used_ids;
         }
 
         if (!empty($filters['batch_id'])) {
@@ -71,6 +75,49 @@ class DCoupons_Export {
         }
 
         return $coupon_ids;
+    }
+
+    private function get_coupon_ids_used_in_period($date_from, $date_to) {
+        global $wpdb;
+        $items_table = $wpdb->prefix . 'woocommerce_order_items';
+        $hpos_table  = $wpdb->prefix . 'wc_orders';
+
+        $hpos_exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $hpos_table));
+
+        if ($hpos_exists) {
+            $codes = $wpdb->get_col($wpdb->prepare(
+                "SELECT DISTINCT oi.order_item_name
+                 FROM {$items_table} oi
+                 INNER JOIN {$hpos_table} o ON o.id = oi.order_id
+                 WHERE oi.order_item_type = 'coupon'
+                 AND o.date_created_gmt >= %s
+                 AND o.date_created_gmt <= %s",
+                $date_from, $date_to
+            ));
+        } else {
+            $codes = $wpdb->get_col($wpdb->prepare(
+                "SELECT DISTINCT oi.order_item_name
+                 FROM {$items_table} oi
+                 INNER JOIN {$wpdb->posts} p ON p.ID = oi.order_id
+                 WHERE oi.order_item_type = 'coupon'
+                 AND p.post_type = 'shop_order'
+                 AND p.post_date >= %s
+                 AND p.post_date <= %s",
+                $date_from, $date_to
+            ));
+        }
+
+        if (empty($codes)) {
+            return array();
+        }
+
+        $placeholders = implode(',', array_fill(0, count($codes), '%s'));
+        return $wpdb->get_col($wpdb->prepare(
+            "SELECT ID FROM {$wpdb->posts}
+             WHERE post_type = 'shop_coupon'
+             AND post_title IN ({$placeholders})",
+            ...$codes
+        ));
     }
 
     private function get_coupon_order_info($coupon) {
