@@ -1,13 +1,13 @@
 === D-Coupons ===
 Contributors: buithucdong
 Link: https://d-solutions.vn
-Tags: woocommerce, coupons, voucher, bulk, discount
+Tags: woocommerce, coupons, voucher, bulk, discount, export
 Requires at least: 5.0
-Tested up to: 6.4
+Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 WC requires at least: 5.0
-WC tested up to: 8.0
+WC tested up to: 9.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,25 +15,21 @@ Hệ thống tạo và quản lý voucher WooCommerce tự động với khả n
 
 == Description ==
 
-D-Coupons là một plugin mạnh mẽ giúp bạn tạo hàng loạt voucher (coupon) cho WooCommerce một cách nhanh chóng và hiệu quả.
+D-Coupons là plugin giúp tạo hàng loạt mã voucher (coupon) cho WooCommerce nhanh chóng với khả năng lọc, export và quản lý toàn diện.
 
 = Tính năng chính =
 
-* **Tạo bulk coupons:** Tạo hàng trăm, hàng nghìn voucher chỉ trong vài click
-* **Tùy biến hoàn toàn:** Điều chỉnh mọi thông số của voucher
-* **Gán sản phẩm tự động:** Tự động gán voucher cho sản phẩm cụ thể
-* **Export CSV:** Xuất danh sách voucher ra file CSV
-* **Quản lý dễ dàng:** Giao diện thân thiện, dễ sử dụng
-* **Thống kê chi tiết:** Dashboard widget hiển thị thống kê sử dụng
-
-= Tính năng nâng cao =
-
-* Multiple configurations trong 1 lần tạo
-* Real-time preview format mã voucher
-* AJAX validation sản phẩm
-* Bulk actions cho coupons hiện có
-* Rate limiting bảo mật
-* Debug mode hỗ trợ troubleshooting
+* **Tạo bulk coupons** — Tạo hàng trăm, hàng nghìn voucher chỉ trong vài click
+* **Nhiều cấu hình cùng lúc** — Tạo nhiều nhóm voucher với prefix, giá trị, loại giảm giá khác nhau trong 1 lần
+* **Gán sản phẩm tự động** — Gán voucher cho sản phẩm cụ thể ngay khi tạo
+* **Cập nhật coupon hàng loạt** — Gán sản phẩm cho các coupon đã tồn tại theo prefix
+* **Export CSV nâng cao** — Lọc theo ngày, batch, prefix, trạng thái rồi xuất CSV
+* **Lịch sử tạo coupon** — Xem lại toàn bộ lịch sử tạo voucher với phân trang
+* **Dashboard widget** — Thống kê nhanh ngay trên trang chính WordPress
+* **Real-time preview** — Xem trước format mã voucher trước khi tạo
+* **AJAX validation** — Kiểm tra sản phẩm tồn tại ngay khi nhập ID
+* **Rate limiting** — Bảo vệ chống tạo liên tục không kiểm soát
+* **HPOS compatible** — Tương thích WooCommerce High-Performance Order Storage
 
 = Yêu cầu =
 
@@ -43,80 +39,57 @@ D-Coupons là một plugin mạnh mẽ giúp bạn tạo hàng loạt voucher (c
 
 == Installation ==
 
-= Cài đặt tự động =
-
-1. Đăng nhập vào WordPress admin
-2. Vào Plugins > Add New
-3. Tìm kiếm "D-Coupons"
-4. Click "Install Now" và "Activate"
-
-= Cài đặt thủ công =
-
-1. Tải về file plugin
-2. Giải nén và upload thư mục `d-coupons` vào `/wp-content/plugins/`
-3. Kích hoạt plugin trong WordPress admin
-4. Vào WooCommerce > D-Coupons để bắt đầu sử dụng
+1. Tải về file plugin (ZIP)
+2. Vào WordPress Admin > Plugins > Add New > Upload Plugin
+3. Chọn file ZIP và nhấn "Install Now"
+4. Kích hoạt plugin
+5. Vào WooCommerce > D-Coupons để bắt đầu
 
 == Frequently Asked Questions ==
 
-= Plugin có tương thích với WooCommerce HPOS không? =
+= Tương thích với WooCommerce HPOS không? =
 
-Có, D-Coupons hoàn toàn tương thích với WooCommerce High-Performance Order Storage (HPOS).
+Có. D-Coupons khai báo tương thích HPOS.
 
-= Có thể tạo bao nhiêu voucher trong 1 lần? =
+= Tạo được bao nhiêu voucher 1 lần? =
 
-Mặc định giới hạn 1000 voucher/lần để đảm bảo performance. Có thể điều chỉnh qua filter `dcoupons_max_coupons_per_batch`.
+Mặc định tối đa 1000 voucher/batch. Tùy chỉnh qua filter:
+`add_filter('dcoupons_max_coupons_per_batch', function() { return 2000; });`
 
-= Plugin có hỗ trợ đa ngôn ngữ không? =
+= Mã voucher có bị trùng không? =
 
-Có, plugin hỗ trợ đa ngôn ngữ và đã bao gồm bản dịch tiếng Việt.
+Không. Plugin kiểm tra trùng lặp tối đa 10 lần trước khi tạo mỗi mã.
 
-= Voucher được tạo có unique không? =
+= Export CSV bị lỗi font tiếng Việt trên Excel? =
 
-Có, plugin đảm bảo tất cả mã voucher được tạo là duy nhất (unique).
+Không. File CSV có UTF-8 BOM nên Excel hiển thị đúng tiếng Việt.
 
-== Screenshots ==
+= Rate limit bao lâu? =
 
-1. Giao diện tạo bulk coupons
-2. Cấu hình chi tiết voucher
-3. Dashboard widget thống kê
-4. Danh sách coupons với thông tin D-Coupons
-5. Trang cập nhật coupons hiện có
+Mặc định 30 giây giữa các lần tạo batch. Tùy chỉnh:
+`add_filter('dcoupons_rate_limit_interval', function() { return 60; });`
 
 == Changelog ==
+
+= 1.1.0 =
+* Thêm trang Export mã coupon với bộ lọc (ngày, batch, prefix, trạng thái)
+* Thêm trang Cập Nhật Coupon (gán sản phẩm theo prefix)
+* Thêm trang Lịch Sử tạo coupon với phân trang
+* Thêm Dashboard widget thống kê
+* Sửa lỗi cấu trúc file core
+* Loại bỏ emoji, sử dụng tiếng Việt có dấu
+* Bảo mật: XSS fix, date validation, query limit
 
 = 1.0.0 =
 * Phiên bản đầu tiên
 * Tạo bulk coupons với cấu hình tùy biến
-* Gán sản phẩm tự động
-* Export CSV
-* Dashboard widget thống kê
-* AJAX validation
-* Bulk actions
-* Hỗ trợ HPOS
-
-== Upgrade Notice ==
-
-= 1.0.0 =
-Phiên bản đầu tiên của D-Coupons. Khuyến nghị cài đặt để trải nghiệm tính năng tạo voucher hàng loạt mạnh mẽ.
-
-== Support ==
-
-Để được hỗ trợ, vui lòng:
-
-* Tạo ticket tại: https://d-solutions.vn
-* Email: support@d-solutions.vn
-* Hoặc tạo issue trên GitHub repository
-
-== Contributing ==
-
-Plugin này được phát triển mở. Bạn có thể đóng góp tại:
-https://github.com/buithucdong/d-coupons
+* Export CSV sau khi tạo
+* Bulk actions trên danh sách WooCommerce coupons
 
 == Privacy Policy ==
 
 Plugin này:
 * Không thu thập dữ liệu cá nhân
-* Không gửi dữ liệu ra ngoài website
-* Chỉ lưu trữ thông tin cần thiết trong database WordPress
-* Tương thích với GDPR
+* Không gửi dữ liệu ra bên ngoài website
+* Chỉ lưu trữ lịch sử tạo coupon trong database WordPress
+* Tương thích GDPR
