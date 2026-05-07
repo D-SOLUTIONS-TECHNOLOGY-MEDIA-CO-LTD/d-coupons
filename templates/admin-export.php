@@ -6,24 +6,24 @@ $batches = $export_instance->get_available_batches();
 $download_url = admin_url('admin.php?page=d-coupons-export&dcoupons_export_csv=1');
 ?>
 <div class="wrap">
-    <h1><?php _e('Export Ma Coupon', 'd-coupons'); ?></h1>
+    <h1><?php _e('Export Mã Coupon', 'd-coupons'); ?></h1>
 
     <div class="dcoupons-card">
-        <h2><?php _e('Bo loc', 'd-coupons'); ?></h2>
+        <h2><?php _e('Bộ lọc', 'd-coupons'); ?></h2>
         <table class="form-table" id="dcoupons-export-filters">
             <tr>
-                <th><label><?php _e('Khoang ngay tao:', 'd-coupons'); ?></label></th>
+                <th><label><?php _e('Khoảng ngày tạo:', 'd-coupons'); ?></label></th>
                 <td>
-                    <input type="text" id="export-date-from" class="dcoupons-datepicker" placeholder="<?php esc_attr_e('Tu ngay', 'd-coupons'); ?>" autocomplete="off" />
+                    <input type="text" id="export-date-from" class="dcoupons-datepicker" placeholder="<?php esc_attr_e('Từ ngày', 'd-coupons'); ?>" autocomplete="off" />
                     <span>&mdash;</span>
-                    <input type="text" id="export-date-to" class="dcoupons-datepicker" placeholder="<?php esc_attr_e('Den ngay', 'd-coupons'); ?>" autocomplete="off" />
+                    <input type="text" id="export-date-to" class="dcoupons-datepicker" placeholder="<?php esc_attr_e('Đến ngày', 'd-coupons'); ?>" autocomplete="off" />
                 </td>
             </tr>
             <tr>
                 <th><label for="export-batch"><?php _e('Batch:', 'd-coupons'); ?></label></th>
                 <td>
                     <select id="export-batch">
-                        <option value=""><?php _e('-- Tat ca batch --', 'd-coupons'); ?></option>
+                        <option value=""><?php _e('-- Tất cả batch --', 'd-coupons'); ?></option>
                         <?php foreach ($batches as $batch): ?>
                             <option value="<?php echo esc_attr($batch); ?>"><?php echo esc_html($batch); ?></option>
                         <?php endforeach; ?>
@@ -37,14 +37,14 @@ $download_url = admin_url('admin.php?page=d-coupons-export&dcoupons_export_csv=1
                 </td>
             </tr>
             <tr>
-                <th><label for="export-status"><?php _e('Trang thai:', 'd-coupons'); ?></label></th>
+                <th><label for="export-status"><?php _e('Trạng thái:', 'd-coupons'); ?></label></th>
                 <td>
                     <select id="export-status">
-                        <option value="all"><?php _e('Tat ca', 'd-coupons'); ?></option>
-                        <option value="active"><?php _e('Co the su dung', 'd-coupons'); ?></option>
-                        <option value="used"><?php _e('Da su dung', 'd-coupons'); ?></option>
-                        <option value="expired"><?php _e('Da het han', 'd-coupons'); ?></option>
-                        <option value="exhausted"><?php _e('Da het luot', 'd-coupons'); ?></option>
+                        <option value="all"><?php _e('Tất cả', 'd-coupons'); ?></option>
+                        <option value="active"><?php _e('Có thể sử dụng', 'd-coupons'); ?></option>
+                        <option value="used"><?php _e('Đã sử dụng', 'd-coupons'); ?></option>
+                        <option value="expired"><?php _e('Đã hết hạn', 'd-coupons'); ?></option>
+                        <option value="exhausted"><?php _e('Đã hết lượt', 'd-coupons'); ?></option>
                     </select>
                 </td>
             </tr>
@@ -52,7 +52,7 @@ $download_url = admin_url('admin.php?page=d-coupons-export&dcoupons_export_csv=1
 
         <p class="dcoupons-export-actions">
             <button type="button" id="dcoupons-preview-btn" class="button button-secondary">
-                <?php _e('Xem truoc', 'd-coupons'); ?>
+                <?php _e('Xem trước', 'd-coupons'); ?>
             </button>
             <button type="button" id="dcoupons-export-btn" class="button button-primary button-large" disabled>
                 <?php _e('Export CSV', 'd-coupons'); ?>
@@ -62,14 +62,14 @@ $download_url = admin_url('admin.php?page=d-coupons-export&dcoupons_export_csv=1
     </div>
 
     <div id="dcoupons-preview-result" class="dcoupons-card" style="display:none;">
-        <h2><?php _e('Xem truoc', 'd-coupons'); ?> <small id="dcoupons-preview-total"></small></h2>
+        <h2><?php _e('Xem trước', 'd-coupons'); ?> <small id="dcoupons-preview-total"></small></h2>
         <table class="widefat striped" id="dcoupons-preview-table">
             <thead>
                 <tr>
-                    <th><?php _e('Ma Coupon', 'd-coupons'); ?></th>
-                    <th><?php _e('Gia tri', 'd-coupons'); ?></th>
-                    <th><?php _e('Loai', 'd-coupons'); ?></th>
-                    <th><?php _e('Trang thai', 'd-coupons'); ?></th>
+                    <th><?php _e('Mã Coupon', 'd-coupons'); ?></th>
+                    <th><?php _e('Giá trị', 'd-coupons'); ?></th>
+                    <th><?php _e('Loại', 'd-coupons'); ?></th>
+                    <th><?php _e('Trạng thái', 'd-coupons'); ?></th>
                 </tr>
             </thead>
             <tbody></tbody>

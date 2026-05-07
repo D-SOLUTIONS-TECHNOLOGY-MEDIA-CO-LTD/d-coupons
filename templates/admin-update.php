@@ -2,11 +2,11 @@
 if (!defined('ABSPATH')) exit;
 ?>
 <div class="wrap">
-    <h1><?php _e('Cap Nhat Ma Coupon', 'd-coupons'); ?></h1>
+    <h1><?php _e('Cập Nhật Mã Coupon', 'd-coupons'); ?></h1>
 
     <div class="dcoupons-card">
-        <h2><?php _e('Gan san pham cho coupon da ton tai', 'd-coupons'); ?></h2>
-        <p class="description"><?php _e('Nhap prefix coupon va Product ID de gan san pham cho tat ca coupon co prefix tuong ung.', 'd-coupons'); ?></p>
+        <h2><?php _e('Gán sản phẩm cho coupon đã tồn tại', 'd-coupons'); ?></h2>
+        <p class="description"><?php _e('Nhập prefix coupon và Product ID để gán sản phẩm cho tất cả coupon có prefix tương ứng.', 'd-coupons'); ?></p>
 
         <form method="post">
             <?php wp_nonce_field('update_existing_coupons'); ?>
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) exit;
                         <input type="text" id="coupon_prefix" name="coupon_prefix"
                                value="<?php echo isset($_GET['coupon_prefix']) ? esc_attr($_GET['coupon_prefix']) : ''; ?>"
                                class="regular-text" required placeholder="VD: Momo_100" />
-                        <p class="description"><?php _e('Nhap prefix de tim cac coupon can cap nhat.', 'd-coupons'); ?></p>
+                        <p class="description"><?php _e('Nhập prefix để tìm các coupon cần cập nhật.', 'd-coupons'); ?></p>
                     </td>
                 </tr>
                 <tr>
@@ -27,14 +27,14 @@ if (!defined('ABSPATH')) exit;
                         <input type="number" id="product_id" name="product_id"
                                value="<?php echo isset($_GET['product_id']) ? intval($_GET['product_id']) : ''; ?>"
                                class="regular-text" required min="1" />
-                        <p class="description"><?php _e('Nhap ID san pham WooCommerce de gan cho cac coupon.', 'd-coupons'); ?></p>
+                        <p class="description"><?php _e('Nhập ID sản phẩm WooCommerce để gán cho các coupon.', 'd-coupons'); ?></p>
                     </td>
                 </tr>
             </table>
 
             <p class="submit">
                 <button type="submit" name="update_coupons" class="button button-primary button-large">
-                    <?php _e('Cap Nhat Coupons', 'd-coupons'); ?>
+                    <?php _e('Cập Nhật Coupons', 'd-coupons'); ?>
                 </button>
             </p>
         </form>

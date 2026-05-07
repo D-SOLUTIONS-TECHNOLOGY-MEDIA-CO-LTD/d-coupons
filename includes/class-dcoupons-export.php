@@ -152,21 +152,21 @@ class DCoupons_Export {
         fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
 
         fputcsv($output, array(
-            __('Ma Coupon', 'd-coupons'),
-            __('Loai giam gia', 'd-coupons'),
-            __('Gia tri', 'd-coupons'),
-            __('Het han', 'd-coupons'),
-            __('Da su dung', 'd-coupons'),
-            __('Gioi han', 'd-coupons'),
-            __('Trang thai', 'd-coupons'),
+            __('Mã Coupon', 'd-coupons'),
+            __('Loại giảm giá', 'd-coupons'),
+            __('Giá trị', 'd-coupons'),
+            __('Hết hạn', 'd-coupons'),
+            __('Đã sử dụng', 'd-coupons'),
+            __('Giới hạn', 'd-coupons'),
+            __('Trạng thái', 'd-coupons'),
             __('Batch', 'd-coupons'),
-            __('Ngay tao', 'd-coupons'),
+            __('Ngày tạo', 'd-coupons'),
         ));
 
         foreach ($coupon_ids as $id) {
             $coupon      = new WC_Coupon($id);
             $expiry      = $coupon->get_date_expires();
-            $expiry_text = $expiry ? $expiry->date('d/m/Y') : __('Khong gioi han', 'd-coupons');
+            $expiry_text = $expiry ? $expiry->date('d/m/Y') : __('Không giới hạn', 'd-coupons');
             $created     = $coupon->get_meta('_dcoupons_created');
             $batch       = $coupon->get_meta('_dcoupons_batch');
 
@@ -180,7 +180,7 @@ class DCoupons_Export {
                     : dcoupons_format_currency($coupon->get_amount()),
                 $expiry_text,
                 $coupon->get_usage_count(),
-                $coupon->get_usage_limit() ?: __('Khong gioi han', 'd-coupons'),
+                $coupon->get_usage_limit() ?: __('Không giới hạn', 'd-coupons'),
                 dcoupons_get_coupon_status_text($coupon),
                 $batch ?: '-',
                 $created ? wp_date('d/m/Y H:i', strtotime($created)) : '-',

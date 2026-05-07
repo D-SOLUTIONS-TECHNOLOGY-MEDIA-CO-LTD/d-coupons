@@ -10,21 +10,21 @@ $records = $admin->get_history_data($per_page, $offset);
 $total_pages = ceil($total / $per_page);
 ?>
 <div class="wrap">
-    <h1><?php _e('Lich Su Tao Coupon', 'd-coupons'); ?></h1>
+    <h1><?php _e('Lịch Sử Tạo Coupon', 'd-coupons'); ?></h1>
 
     <?php if (empty($records)): ?>
         <div class="dcoupons-card">
-            <p><?php _e('Chua co lich su tao coupon nao.', 'd-coupons'); ?></p>
+            <p><?php _e('Chưa có lịch sử tạo coupon nào.', 'd-coupons'); ?></p>
         </div>
     <?php else: ?>
         <table class="widefat striped">
             <thead>
                 <tr>
                     <th><?php _e('Batch ID', 'd-coupons'); ?></th>
-                    <th><?php _e('So luong', 'd-coupons'); ?></th>
-                    <th><?php _e('Nguoi tao', 'd-coupons'); ?></th>
-                    <th><?php _e('Ngay tao', 'd-coupons'); ?></th>
-                    <th><?php _e('Cau hinh', 'd-coupons'); ?></th>
+                    <th><?php _e('Số lượng', 'd-coupons'); ?></th>
+                    <th><?php _e('Người tạo', 'd-coupons'); ?></th>
+                    <th><?php _e('Ngày tạo', 'd-coupons'); ?></th>
+                    <th><?php _e('Cấu hình', 'd-coupons'); ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -44,7 +44,7 @@ $total_pages = ceil($total / $per_page);
                     <tr>
                         <td><code><?php echo esc_html($record->batch_id); ?></code></td>
                         <td><?php echo intval($record->coupon_count); ?></td>
-                        <td><?php echo $user ? esc_html($user->display_name) : __('Khong ro', 'd-coupons'); ?></td>
+                        <td><?php echo $user ? esc_html($user->display_name) : __('Không rõ', 'd-coupons'); ?></td>
                         <td><?php echo esc_html(wp_date('d/m/Y H:i', strtotime($record->created_at))); ?></td>
                         <td><small><?php echo esc_html($config_summary); ?></small></td>
                     </tr>
