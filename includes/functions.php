@@ -93,10 +93,10 @@ function dcoupons_sanitize_config($config) {
  */
 function dcoupons_get_discount_type_options() {
     return array(
-        'fixed_cart' => __('💵 Giảm cố định (VNĐ)', 'd-coupons'),
-        'percent' => __('📈 Giảm phần trăm (%)', 'd-coupons'),
-        'fixed_product' => __('🛒 Giảm cố định cho sản phẩm', 'd-coupons'),
-        'percent_product' => __('🏷️ Giảm % cho sản phẩm', 'd-coupons')
+        'fixed_cart' => __('Giảm cố định (VNĐ)', 'd-coupons'),
+        'percent' => __('Giảm phần trăm (%)', 'd-coupons'),
+        'fixed_product' => __('Giảm cố định cho sản phẩm', 'd-coupons'),
+        'percent_product' => __('Giảm % cho sản phẩm', 'd-coupons')
     );
 }
 

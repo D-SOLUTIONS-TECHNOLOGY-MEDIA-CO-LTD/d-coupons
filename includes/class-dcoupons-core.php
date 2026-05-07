@@ -205,10 +205,10 @@ class DCoupons_Core {
             $batch = $coupon->get_meta('_dcoupons_batch');
 
             if ($created_date) {
-                echo '<small>🎯 D-Coupons<br>';
-                echo '📅 ' . date('d/m/Y H:i', strtotime($created_date));
+                echo '<small>D-Coupons<br>';
+                echo date('d/m/Y H:i', strtotime($created_date));
                 if ($batch) {
-                    echo '<br>📦 ' . $batch;
+                    echo '<br>Batch: ' . $batch;
                 }
                 echo '</small>';
             } else {
@@ -262,7 +262,7 @@ class DCoupons_Core {
     public function add_dashboard_widget() {
         wp_add_dashboard_widget(
             'dcoupons_stats',
-            '🎯 ' . __('D-Coupons Thống Kê', 'd-coupons'),
+            __('D-Coupons Thống Kê', 'd-coupons'),
             array($this, 'dashboard_widget_content')
         );
     }
@@ -324,7 +324,7 @@ class DCoupons_Core {
         if (isset($_GET['dcoupons_exported'])) {
             $count = intval($_GET['dcoupons_exported']);
             echo '<div class="notice notice-success is-dismissible">
-                    <p>✅ ' . sprintf(__('Đã xuất %d coupons thành file CSV!', 'd-coupons'), $count) . '</p>
+                    <p>' . sprintf(__('Đã xuất %d coupons thành file CSV!', 'd-coupons'), $count) . '</p>
                   </div>';
         }
     }

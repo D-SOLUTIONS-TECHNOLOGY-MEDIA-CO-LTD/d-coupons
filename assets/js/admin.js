@@ -5,7 +5,7 @@ jQuery(document).ready(function($) {
     $('#add-config').click(function() {
         const newConfig = $('.coupon-config').first().clone();
         newConfig.attr('data-index', configIndex);
-        newConfig.find('h3').html('🎫 Cấu hình Voucher #' + (configIndex + 1) + ' <button type="button" class="button remove-config" style="float: right;">❌ Xóa</button>');
+        newConfig.find('h3').html('Cau hinh Voucher #' + (configIndex + 1) + ' <button type="button" class="button remove-config" style="float: right;">Xoa</button>');
         
         // Update input names
         newConfig.find('input, select').each(function() {
@@ -66,10 +66,10 @@ jQuery(document).ready(function($) {
                 $input.next('.product-info').remove();
                 if (response.exists) {
                     $input.css('border-color', '#46b450');
-                    $input.after('<span class="product-info" style="color: #46b450; font-size: 12px; display: block;">✅ ' + response.name + '</span>');
+                    $input.after('<span class="product-info" style="color: #46b450; font-size: 12px; display: block;">' + response.name + '</span>');
                 } else {
                     $input.css('border-color', '#dc3232');
-                    $input.after('<span class="product-info" style="color: #dc3232; font-size: 12px; display: block;">❌ ' + dcoupons_ajax.messages.product_not_exists + '</span>');
+                    $input.after('<span class="product-info" style="color: #dc3232; font-size: 12px; display: block;">' + dcoupons_ajax.messages.product_not_exists + '</span>');
                 }
             });
         }

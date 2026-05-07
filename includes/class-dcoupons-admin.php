@@ -115,8 +115,8 @@ class DCoupons_Admin {
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('dcoupons_ajax'),
             'messages' => array(
-                'product_exists' => __('✅ Sản phẩm tồn tại', 'd-coupons'),
-                'product_not_exists' => __('❌ Sản phẩm không tồn tại', 'd-coupons'),
+                'product_exists' => __('San pham ton tai', 'd-coupons'),
+                'product_not_exists' => __('San pham khong ton tai', 'd-coupons'),
                 'min_config_required' => __('Phải có ít nhất 1 cấu hình voucher!', 'd-coupons'),
                 'confirm_delete' => __('Bạn có chắc muốn xóa cấu hình này?', 'd-coupons')
             )
@@ -207,11 +207,11 @@ class DCoupons_Admin {
                         }
                     }
                     
-                    $message = sprintf(__('🎉 Đã tạo thành công %d mã voucher!', 'd-coupons'), count($created));
+                    $message = sprintf(__('Da tao thanh cong %d ma voucher!', 'd-coupons'), count($created));
                     if ($first_config_count > 0) {
-                        $message .= sprintf(__(' ✅ Đã gán %d voucher đầu tiên cho sản phẩm ID: %d', 'd-coupons'), $first_config_count, $assign_product_id);
+                        $message .= sprintf(__(' Da gan %d voucher dau tien cho san pham ID: %d', 'd-coupons'), $first_config_count, $assign_product_id);
                     }
-                    $message .= sprintf(__(' 📥 <a href="%s" target="_blank" class="button button-primary">Download File CSV</a>', 'd-coupons'), $file_url);
+                    $message .= sprintf(__(' <a href="%s" target="_blank" class="button button-primary">Download File CSV</a>', 'd-coupons'), $file_url);
                     
                     $this->add_admin_notice($message, 'success');
                 }
@@ -234,14 +234,14 @@ class DCoupons_Admin {
                 $result = $core->update_existing_coupons($prefix, $product_id);
                 
                 if ($result && $result['count'] > 0) {
-                    $message = sprintf(__('✅ Đã cập nhật thành công %d coupon với prefix "%s"', 'd-coupons'), $result['count'], $prefix);
-                    $message .= sprintf(__(' 🎯 Tất cả đã được gán cho sản phẩm ID: %d', 'd-coupons'), $product_id);
+                    $message = sprintf(__('Da cap nhat thanh cong %d coupon voi prefix "%s"', 'd-coupons'), $result['count'], $prefix);
+                    $message .= sprintf(__(' Tat ca da duoc gan cho san pham ID: %d', 'd-coupons'), $product_id);
                     
                     $this->add_admin_notice($message, 'success');
                     
                     // Show list of updated coupons if less than 20
                     if (count($result['coupons']) <= 20) {
-                        $coupon_list = '<strong>' . __('📋 Danh sách coupons đã cập nhật:', 'd-coupons') . '</strong><br>';
+                        $coupon_list = '<strong>' . __('Danh sach coupons da cap nhat:', 'd-coupons') . '</strong><br>';
                         $coupon_list .= '<ul style="columns: 2; margin-top: 10px;">';
                         foreach ($result['coupons'] as $coupon) {
                             $coupon_list .= '<li style="font-family: monospace;">' . $coupon['code'] . '</li>';
@@ -251,7 +251,7 @@ class DCoupons_Admin {
                         $this->add_admin_notice($coupon_list, 'info');
                     }
                 } else {
-                    $message = sprintf(__('⚠️ Không tìm thấy coupon nào với prefix "%s" hoặc đã được gán sẵn.', 'd-coupons'), $prefix);
+                    $message = sprintf(__('Khong tim thay coupon nao voi prefix "%s" hoac da duoc gan san.', 'd-coupons'), $prefix);
                     $this->add_admin_notice($message, 'warning');
                 }
             } catch (Exception $e) {
@@ -288,7 +288,7 @@ class DCoupons_Admin {
         if (defined('WP_DEBUG') && WP_DEBUG) {
             $current_screen = get_current_screen();
             if (strpos($current_screen->id, 'd-coupons') !== false) {
-                echo '<div class="notice notice-info"><p>🐛 <strong>' . __('Debug mode:', 'd-coupons') . '</strong> ' . __('D-Coupons đang chạy ở chế độ debug', 'd-coupons') . '</p></div>';
+                echo '<div class="notice notice-info"><p><strong>' . __('Debug mode:', 'd-coupons') . '</strong> ' . __('D-Coupons dang chay o che do debug', 'd-coupons') . '</p></div>';
             }
         }
     }
