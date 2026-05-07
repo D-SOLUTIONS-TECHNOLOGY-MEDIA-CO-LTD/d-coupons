@@ -104,17 +104,18 @@ class DCoupons_Export {
     }
 
     public function ajax_preview() {
-        if (!wp_verify_nonce($_POST['nonce'] ?? '', 'dcoupons_ajax')) {
-            wp_send_json_error(__('Phiên làm việc hết hạn. Vui lòng tải lại trang.', 'd-coupons'));
-            return;
-        }
-
-        if (!current_user_can('manage_woocommerce')) {
-            wp_send_json_error(__('Bạn không có quyền thực hiện thao tác này.', 'd-coupons'));
-            return;
-        }
-
         try {
+            $nonce = isset($_POST['nonce']) ? sanitize_text_field($_POST['nonce']) : '';
+            if (!wp_verify_nonce($nonce, 'dcoupons_ajax')) {
+                wp_send_json_error('Phiên làm việc hết hạn. Vui lòng tải lại trang.');
+                return;
+            }
+
+            if (!current_user_can('manage_woocommerce')) {
+                wp_send_json_error('Bạn không có quyền thực hiện thao tác này.');
+                return;
+            }
+
             $filters    = $this->sanitize_filters($_POST);
             $coupon_ids = $this->get_filtered_coupons($filters, 5000);
             $total      = count($coupon_ids);
@@ -133,8 +134,8 @@ class DCoupons_Export {
             }
 
             wp_send_json_success(array('count' => $total, 'sample' => $sample));
-        } catch (Exception $e) {
-            wp_send_json_error($e->getMessage());
+        } catch (\Throwable $e) {
+            wp_send_json_error('PHP Error: ' . $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')');
         }
     }
 
