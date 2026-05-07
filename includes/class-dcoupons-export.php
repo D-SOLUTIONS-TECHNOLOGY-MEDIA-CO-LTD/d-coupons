@@ -103,28 +103,38 @@ class DCoupons_Export {
     }
 
     public function ajax_preview() {
-        check_ajax_referer('dcoupons_ajax', 'nonce');
+        if (!wp_verify_nonce($_POST['nonce'] ?? '', 'dcoupons_ajax')) {
+            wp_send_json_error(__('Phiên làm việc hết hạn. Vui lòng tải lại trang.', 'd-coupons'));
+            return;
+        }
 
         if (!current_user_can('manage_woocommerce')) {
-            wp_send_json_error('Permission denied');
+            wp_send_json_error(__('Bạn không có quyền thực hiện thao tác này.', 'd-coupons'));
+            return;
         }
 
-        $filters    = $this->sanitize_filters($_POST);
-        $coupon_ids = $this->get_filtered_coupons($filters, 5000);
-        $total      = count($coupon_ids);
+        try {
+            $filters    = $this->sanitize_filters($_POST);
+            $coupon_ids = $this->get_filtered_coupons($filters, 5000);
+            $total      = count($coupon_ids);
 
-        $sample = array();
-        foreach (array_slice($coupon_ids, 0, 5) as $id) {
-            $c = new WC_Coupon($id);
-            $sample[] = array(
-                'code'   => $c->get_code(),
-                'amount' => $c->get_amount(),
-                'type'   => $c->get_discount_type(),
-                'status' => dcoupons_get_coupon_status_text($c),
-            );
+            $sample = array();
+            foreach (array_slice($coupon_ids, 0, 5) as $id) {
+                $c = new WC_Coupon($id);
+                $sample[] = array(
+                    'code'   => $c->get_code(),
+                    'amount' => $c->get_amount(),
+                    'type'   => $c->get_discount_type(),
+                    'status' => function_exists('dcoupons_get_coupon_status_text')
+                        ? dcoupons_get_coupon_status_text($c)
+                        : '-',
+                );
+            }
+
+            wp_send_json_success(array('count' => $total, 'sample' => $sample));
+        } catch (Exception $e) {
+            wp_send_json_error($e->getMessage());
         }
-
-        wp_send_json_success(array('count' => $total, 'sample' => $sample));
     }
 
     public function handle_csv_download() {
@@ -132,10 +142,10 @@ class DCoupons_Export {
             return;
         }
         if (!wp_verify_nonce($_GET['_wpnonce'] ?? '', 'dcoupons_export_csv')) {
-            wp_die(__('Nonce verification failed', 'd-coupons'));
+            wp_die(__('Phiên làm việc hết hạn. Vui lòng tải lại trang.', 'd-coupons'));
         }
         if (!current_user_can('manage_woocommerce')) {
-            wp_die(__('Permission denied', 'd-coupons'));
+            wp_die(__('Bạn không có quyền thực hiện thao tác này.', 'd-coupons'));
         }
 
         $filters    = $this->sanitize_filters($_GET);

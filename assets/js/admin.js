@@ -82,28 +82,25 @@ jQuery(document).ready(function($) {
             });
         }
 
-        function getExportFilters() {
-            return {
+        $('#dcoupons-preview-btn').click(function() {
+            var $btn = $(this);
+            $btn.prop('disabled', true).text('Đang tải...');
+
+            var postData = {
+                action: 'dcoupons_export_preview',
+                nonce: dcoupons_ajax.nonce,
                 date_from: $('#export-date-from').val(),
                 date_to: $('#export-date-to').val(),
                 batch_id: $('#export-batch').val(),
                 prefix: $('#export-prefix').val(),
                 status: $('#export-status').val()
             };
-        }
 
-        $('#dcoupons-preview-btn').click(function() {
-            var $btn = $(this);
-            $btn.prop('disabled', true).text('Đang tải...');
-
-            $.post(dcoupons_ajax.ajax_url, $.extend({
-                action: 'dcoupons_export_preview',
-                nonce: dcoupons_ajax.nonce
-            }, getExportFilters()), function(response) {
+            $.post(dcoupons_ajax.ajax_url, postData, function(response) {
                 $btn.prop('disabled', false).text('Xem trước');
 
-                if (!response.success) {
-                    alert(response.data || 'Lỗi');
+                if (!response || !response.success) {
+                    alert((response && response.data) ? response.data : 'Lỗi không xác định');
                     return;
                 }
 
@@ -130,17 +127,30 @@ jQuery(document).ready(function($) {
                     $('#dcoupons-export-btn').prop('disabled', false);
                 }
                 $('#dcoupons-preview-result').show();
-            }).fail(function() {
+            }).fail(function(xhr) {
                 $btn.prop('disabled', false).text('Xem trước');
-                alert('Lỗi kết nối. Vui lòng thử lại.');
+                var msg = 'Lỗi kết nối (HTTP ' + xhr.status + '). ';
+                try {
+                    var json = JSON.parse(xhr.responseText);
+                    if (json && json.data) msg += json.data;
+                } catch(e) {
+                    if (xhr.responseText) msg += xhr.responseText.substring(0, 200);
+                }
+                alert(msg);
             });
         });
 
         $('#dcoupons-export-btn').click(function() {
-            var filters = getExportFilters();
             var baseUrl = $('#dcoupons-export-base-url').val();
             var nonce = $('#dcoupons-export-nonce').val();
-            var params = $.param($.extend(filters, { _wpnonce: nonce }));
+            var params = $.param({
+                date_from: $('#export-date-from').val(),
+                date_to: $('#export-date-to').val(),
+                batch_id: $('#export-batch').val(),
+                prefix: $('#export-prefix').val(),
+                status: $('#export-status').val(),
+                _wpnonce: nonce
+            });
             window.location.href = baseUrl + '&' + params;
         });
     }
