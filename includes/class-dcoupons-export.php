@@ -87,6 +87,34 @@ class DCoupons_Export {
         return $coupon_ids;
     }
 
+    private function get_coupon_order_info($coupon) {
+        $result = array('order_ids' => '-', 'order_statuses' => '-');
+        if ($coupon->get_usage_count() < 1) {
+            return $result;
+        }
+        $orders = wc_get_orders(array(
+            'coupon'  => $coupon->get_code(),
+            'limit'   => 10,
+            'return'  => 'ids',
+            'orderby' => 'date',
+            'order'   => 'DESC',
+        ));
+        if (!empty($orders)) {
+            $ids = array();
+            $statuses = array();
+            foreach ($orders as $order_id) {
+                $order = wc_get_order($order_id);
+                if ($order) {
+                    $ids[] = '#' . $order_id;
+                    $statuses[] = wc_get_order_status_name($order->get_status());
+                }
+            }
+            $result['order_ids'] = implode(', ', $ids);
+            $result['order_statuses'] = implode(', ', $statuses);
+        }
+        return $result;
+    }
+
     private function get_coupon_status_key($coupon) {
         $expiry = $coupon->get_date_expires();
         if ($expiry && $expiry->getTimestamp() < time()) {
@@ -123,13 +151,15 @@ class DCoupons_Export {
             $sample = array();
             foreach (array_slice($coupon_ids, 0, 5) as $id) {
                 $c = new WC_Coupon($id);
+                $order_info = $this->get_coupon_order_info($c);
                 $sample[] = array(
-                    'code'   => $c->get_code(),
-                    'amount' => $c->get_amount(),
-                    'type'   => $c->get_discount_type(),
-                    'status' => function_exists('dcoupons_get_coupon_status_text')
-                        ? dcoupons_get_coupon_status_text($c)
-                        : '-',
+                    'code'           => $c->get_code(),
+                    'amount'         => $c->get_amount(),
+                    'type'           => $c->get_discount_type(),
+                    'status'         => function_exists('dcoupons_get_coupon_status_text')
+                        ? dcoupons_get_coupon_status_text($c) : '-',
+                    'order_ids'      => $order_info['order_ids'],
+                    'order_statuses' => $order_info['order_statuses'],
                 );
             }
 
@@ -171,9 +201,13 @@ class DCoupons_Export {
             __('Đã sử dụng', 'd-coupons'),
             __('Giới hạn', 'd-coupons'),
             __('Trạng thái', 'd-coupons'),
+            __('Mã đơn hàng', 'd-coupons'),
+            __('Trạng thái đơn', 'd-coupons'),
             __('Batch', 'd-coupons'),
             __('Ngày tạo', 'd-coupons'),
         ));
+
+        $discount_types = dcoupons_get_discount_type_options();
 
         foreach ($coupon_ids as $id) {
             $coupon      = new WC_Coupon($id);
@@ -181,8 +215,7 @@ class DCoupons_Export {
             $expiry_text = $expiry ? $expiry->date('d/m/Y') : __('Không giới hạn', 'd-coupons');
             $created     = $coupon->get_meta('_dcoupons_created');
             $batch       = $coupon->get_meta('_dcoupons_batch');
-
-            $discount_types = dcoupons_get_discount_type_options();
+            $order_info  = $this->get_coupon_order_info($coupon);
 
             fputcsv($output, array(
                 $coupon->get_code(),
@@ -194,6 +227,8 @@ class DCoupons_Export {
                 $coupon->get_usage_count(),
                 $coupon->get_usage_limit() ?: __('Không giới hạn', 'd-coupons'),
                 dcoupons_get_coupon_status_text($coupon),
+                $order_info['order_ids'],
+                $order_info['order_statuses'],
                 $batch ?: '-',
                 $created ? wp_date('d/m/Y H:i', strtotime($created)) : '-',
             ));

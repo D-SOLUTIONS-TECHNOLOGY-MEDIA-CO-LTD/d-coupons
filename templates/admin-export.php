@@ -70,6 +70,8 @@ $download_url = admin_url('admin.php?page=d-coupons-export&dcoupons_export_csv=1
                     <th><?php _e('Giá trị', 'd-coupons'); ?></th>
                     <th><?php _e('Loại', 'd-coupons'); ?></th>
                     <th><?php _e('Trạng thái', 'd-coupons'); ?></th>
+                    <th><?php _e('Mã đơn hàng', 'd-coupons'); ?></th>
+                    <th><?php _e('TT đơn hàng', 'd-coupons'); ?></th>
                 </tr>
             </thead>
             <tbody></tbody>

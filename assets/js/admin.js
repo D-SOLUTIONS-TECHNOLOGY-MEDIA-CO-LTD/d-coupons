@@ -110,7 +110,7 @@ jQuery(document).ready(function($) {
 
                 var $tbody = $('#dcoupons-preview-table tbody').empty();
                 if (data.sample.length === 0) {
-                    $tbody.append('<tr><td colspan="4">Không tìm thấy coupon nào.</td></tr>');
+                    $tbody.append('<tr><td colspan="6">Không tìm thấy coupon nào.</td></tr>');
                     $('#dcoupons-export-btn').prop('disabled', true);
                 } else {
                     $.each(data.sample, function(i, row) {
@@ -119,10 +119,12 @@ jQuery(document).ready(function($) {
                         $row.append($('<td>').text(row.amount));
                         $row.append($('<td>').text(row.type));
                         $row.append($('<td>').text(row.status));
+                        $row.append($('<td>').text(row.order_ids));
+                        $row.append($('<td>').text(row.order_statuses));
                         $tbody.append($row);
                     });
                     if (data.count > 5) {
-                        $tbody.append('<tr><td colspan="4"><em>... và ' + (data.count - 5) + ' coupon khác</em></td></tr>');
+                        $tbody.append('<tr><td colspan="6"><em>... và ' + (data.count - 5) + ' coupon khác</em></td></tr>');
                     }
                     $('#dcoupons-export-btn').prop('disabled', false);
                 }
