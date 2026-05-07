@@ -36,14 +36,33 @@ class DCoupons_Export {
             'fields'         => 'ids',
         );
 
-        if (!empty($filters['date_from']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_from'])) {
-            $args['date_query']['after'] = $filters['date_from'] . ' 00:00:00';
-            $args['date_query']['inclusive'] = true;
+        $has_date   = !empty($filters['date_from']) || !empty($filters['date_to']);
+        $date_type  = isset($filters['date_type']) ? $filters['date_type'] : 'usage';
+        $date_from  = (!empty($filters['date_from']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_from']))
+            ? $filters['date_from'] : '';
+        $date_to    = (!empty($filters['date_to']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_to']))
+            ? $filters['date_to'] : '';
+
+        if ($has_date && $date_type === 'usage' && ($date_from || $date_to)) {
+            $used_ids = $this->get_coupon_ids_used_in_period(
+                $date_from ? $date_from . ' 00:00:00' : '1970-01-01 00:00:00',
+                $date_to ? $date_to . ' 23:59:59' : current_time('mysql')
+            );
+            if (empty($used_ids)) {
+                return array();
+            }
+            $args['post__in'] = $used_ids;
         }
 
-        if (!empty($filters['date_to']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_to'])) {
-            $args['date_query']['before'] = $filters['date_to'] . ' 23:59:59';
-            $args['date_query']['inclusive'] = true;
+        if ($has_date && $date_type === 'created') {
+            if ($date_from) {
+                $args['date_query']['after'] = $date_from . ' 00:00:00';
+                $args['date_query']['inclusive'] = true;
+            }
+            if ($date_to) {
+                $args['date_query']['before'] = $date_to . ' 23:59:59';
+                $args['date_query']['inclusive'] = true;
+            }
         }
 
         if (!empty($filters['batch_id'])) {
@@ -268,7 +287,9 @@ class DCoupons_Export {
     }
 
     private function sanitize_filters($data) {
+        $date_type = !empty($data['date_type']) ? sanitize_text_field($data['date_type']) : 'usage';
         return array(
+            'date_type' => in_array($date_type, array('usage', 'created')) ? $date_type : 'usage',
             'date_from' => !empty($data['date_from']) ? sanitize_text_field($data['date_from']) : '',
             'date_to'   => !empty($data['date_to']) ? sanitize_text_field($data['date_to']) : '',
             'batch_id'  => !empty($data['batch_id']) ? sanitize_text_field($data['batch_id']) : '',

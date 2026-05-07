@@ -89,6 +89,7 @@ jQuery(document).ready(function($) {
             var postData = {
                 action: 'dcoupons_export_preview',
                 nonce: dcoupons_ajax.nonce,
+                date_type: $('#export-date-type').val(),
                 date_from: $('#export-date-from').val(),
                 date_to: $('#export-date-to').val(),
                 batch_id: $('#export-batch').val(),
@@ -146,6 +147,7 @@ jQuery(document).ready(function($) {
             var baseUrl = $('#dcoupons-export-base-url').val();
             var nonce = $('#dcoupons-export-nonce').val();
             var params = $.param({
+                date_type: $('#export-date-type').val(),
                 date_from: $('#export-date-from').val(),
                 date_to: $('#export-date-to').val(),
                 batch_id: $('#export-batch').val(),
