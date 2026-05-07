@@ -36,18 +36,14 @@ class DCoupons_Export {
             'fields'         => 'ids',
         );
 
-        $has_date = !empty($filters['date_from']) || !empty($filters['date_to']);
-        if ($has_date) {
-            $date_from = (!empty($filters['date_from']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_from']))
-                ? $filters['date_from'] . ' 00:00:00' : '1970-01-01 00:00:00';
-            $date_to = (!empty($filters['date_to']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_to']))
-                ? $filters['date_to'] . ' 23:59:59' : current_time('mysql');
+        if (!empty($filters['date_from']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_from'])) {
+            $args['date_query']['after'] = $filters['date_from'] . ' 00:00:00';
+            $args['date_query']['inclusive'] = true;
+        }
 
-            $used_ids = $this->get_coupon_ids_used_in_period($date_from, $date_to);
-            if (empty($used_ids)) {
-                return array();
-            }
-            $args['post__in'] = $used_ids;
+        if (!empty($filters['date_to']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_to'])) {
+            $args['date_query']['before'] = $filters['date_to'] . ' 23:59:59';
+            $args['date_query']['inclusive'] = true;
         }
 
         if (!empty($filters['batch_id'])) {

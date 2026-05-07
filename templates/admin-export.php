@@ -12,12 +12,11 @@ $download_url = admin_url('admin.php?page=d-coupons-export&dcoupons_export_csv=1
         <h2><?php _e('Bộ lọc', 'd-coupons'); ?></h2>
         <table class="form-table" id="dcoupons-export-filters">
             <tr>
-                <th><label><?php _e('Ngày sử dụng coupon:', 'd-coupons'); ?></label></th>
+                <th><label><?php _e('Ngày tạo coupon:', 'd-coupons'); ?></label></th>
                 <td>
                     <input type="text" id="export-date-from" class="dcoupons-datepicker" placeholder="<?php esc_attr_e('Từ ngày', 'd-coupons'); ?>" autocomplete="off" />
                     <span>&mdash;</span>
                     <input type="text" id="export-date-to" class="dcoupons-datepicker" placeholder="<?php esc_attr_e('Đến ngày', 'd-coupons'); ?>" autocomplete="off" />
-                    <p class="description"><?php _e('Lọc các coupon đã được sử dụng trong khoảng thời gian này.', 'd-coupons'); ?></p>
                 </td>
             </tr>
             <tr>
