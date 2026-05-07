@@ -92,7 +92,6 @@ jQuery(document).ready(function($) {
                 date_type: $('#export-date-type').val(),
                 date_from: $('#export-date-from').val(),
                 date_to: $('#export-date-to').val(),
-                batch_id: $('#export-batch').val(),
                 prefix: $('#export-prefix').val(),
                 status: $('#export-status').val()
             };
@@ -150,7 +149,6 @@ jQuery(document).ready(function($) {
                 date_type: $('#export-date-type').val(),
                 date_from: $('#export-date-from').val(),
                 date_to: $('#export-date-to').val(),
-                batch_id: $('#export-batch').val(),
                 prefix: $('#export-prefix').val(),
                 status: $('#export-status').val(),
                 _wpnonce: nonce

@@ -65,16 +65,6 @@ class DCoupons_Export {
             }
         }
 
-        if (!empty($filters['batch_id'])) {
-            $args['meta_query'] = array(
-                array(
-                    'key'     => '_dcoupons_batch',
-                    'value'   => sanitize_text_field($filters['batch_id']),
-                    'compare' => '=',
-                ),
-            );
-        }
-
         if (!empty($filters['prefix'])) {
             $args['s'] = sanitize_text_field($filters['prefix']);
         }
@@ -193,11 +183,11 @@ class DCoupons_Export {
             }
 
             $filters    = $this->sanitize_filters($_POST);
-            $coupon_ids = $this->get_filtered_coupons($filters, 5000);
-            $total      = count($coupon_ids);
+            $all_ids    = $this->get_filtered_coupons($filters);
+            $total      = count($all_ids);
 
             $sample = array();
-            foreach (array_slice($coupon_ids, 0, 5) as $id) {
+            foreach (array_slice($all_ids, 0, 5) as $id) {
                 $c = new WC_Coupon($id);
                 $order_info = $this->get_coupon_order_info($c);
                 $sample[] = array(
@@ -292,7 +282,6 @@ class DCoupons_Export {
             'date_type' => in_array($date_type, array('usage', 'created')) ? $date_type : 'usage',
             'date_from' => !empty($data['date_from']) ? sanitize_text_field($data['date_from']) : '',
             'date_to'   => !empty($data['date_to']) ? sanitize_text_field($data['date_to']) : '',
-            'batch_id'  => !empty($data['batch_id']) ? sanitize_text_field($data['batch_id']) : '',
             'prefix'    => !empty($data['prefix']) ? sanitize_text_field($data['prefix']) : '',
             'status'    => !empty($data['status']) ? sanitize_text_field($data['status']) : 'all',
         );

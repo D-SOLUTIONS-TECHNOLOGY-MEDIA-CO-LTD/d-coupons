@@ -1,12 +1,16 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-$export_instance = DCoupons_Export::instance();
-$batches = $export_instance->get_available_batches();
 $download_url = admin_url('admin.php?page=d-coupons-export&dcoupons_export_csv=1');
+
+global $wpdb;
+$total_coupons = $wpdb->get_var(
+    "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'shop_coupon' AND post_status = 'publish'"
+);
 ?>
 <div class="wrap">
-    <h1><?php _e('Export Mã Coupon', 'd-coupons'); ?></h1>
+    <h1><?php _e('Export Mã Giảm Giá', 'd-coupons'); ?></h1>
+    <p class="description"><?php printf(__('Tổng cộng %s mã giảm giá trên hệ thống.', 'd-coupons'), '<strong>' . number_format_i18n($total_coupons) . '</strong>'); ?></p>
 
     <div class="dcoupons-card">
         <h2><?php _e('Bộ lọc', 'd-coupons'); ?></h2>
@@ -25,20 +29,10 @@ $download_url = admin_url('admin.php?page=d-coupons-export&dcoupons_export_csv=1
                 </td>
             </tr>
             <tr>
-                <th><label for="export-batch"><?php _e('Batch:', 'd-coupons'); ?></label></th>
+                <th><label for="export-prefix"><?php _e('Tìm theo mã:', 'd-coupons'); ?></label></th>
                 <td>
-                    <select id="export-batch">
-                        <option value=""><?php _e('-- Tất cả batch --', 'd-coupons'); ?></option>
-                        <?php foreach ($batches as $batch): ?>
-                            <option value="<?php echo esc_attr($batch); ?>"><?php echo esc_html($batch); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </td>
-            </tr>
-            <tr>
-                <th><label for="export-prefix"><?php _e('Prefix:', 'd-coupons'); ?></label></th>
-                <td>
-                    <input type="text" id="export-prefix" class="regular-text" placeholder="<?php esc_attr_e('VD: Momo_100', 'd-coupons'); ?>" />
+                    <input type="text" id="export-prefix" class="regular-text" placeholder="<?php esc_attr_e('VD: Momo_100, md711...', 'd-coupons'); ?>" />
+                    <p class="description"><?php _e('Tìm kiếm theo mã coupon hoặc prefix.', 'd-coupons'); ?></p>
                 </td>
             </tr>
             <tr>
