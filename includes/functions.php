@@ -122,7 +122,7 @@ function dcoupons_format_currency($amount) {
  * Get coupon status text
  */
 function dcoupons_get_coupon_status_text($coupon) {
-    if (!$coupon || !$coupon->exists()) {
+    if (!$coupon || !$coupon->get_id()) {
         return __('Không tồn tại', 'd-coupons');
     }
     
@@ -227,7 +227,7 @@ function dcoupons_export_selected_coupons($coupon_ids, $filename = 'selected_cou
     foreach ($coupon_ids as $coupon_id) {
         $coupon = new WC_Coupon($coupon_id);
         
-        if (!$coupon->exists()) {
+        if (!$coupon->get_id()) {
             continue;
         }
         
