@@ -98,7 +98,6 @@ class DCoupons_Admin {
         // jQuery UI Datepicker for export page
         if (strpos($hook, 'd-coupons-export') !== false) {
             wp_enqueue_script('jquery-ui-datepicker');
-            wp_enqueue_style('wp-jquery-ui-dialog');
         }
 
         // JavaScript

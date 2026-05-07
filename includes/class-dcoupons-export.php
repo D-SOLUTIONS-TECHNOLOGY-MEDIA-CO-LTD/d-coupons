@@ -33,23 +33,19 @@ class DCoupons_Export {
             'post_type'      => 'shop_coupon',
             'post_status'    => 'publish',
             'posts_per_page' => $limit,
-            'meta_query'     => array(
-                'relation' => 'AND',
-                array(
-                    'key'     => '_dcoupons_created',
-                    'compare' => 'EXISTS',
-                ),
-            ),
-            'fields' => 'ids',
+            'meta_query'     => array('relation' => 'AND'),
+            'fields'         => 'ids',
         );
+
+        $has_date_filter = false;
 
         if (!empty($filters['date_from']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_from'])) {
             $args['meta_query'][] = array(
                 'key'     => '_dcoupons_created',
                 'value'   => $filters['date_from'] . ' 00:00:00',
                 'compare' => '>=',
-                'type'    => 'DATETIME',
             );
+            $has_date_filter = true;
         }
 
         if (!empty($filters['date_to']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_to'])) {
@@ -57,8 +53,8 @@ class DCoupons_Export {
                 'key'     => '_dcoupons_created',
                 'value'   => $filters['date_to'] . ' 23:59:59',
                 'compare' => '<=',
-                'type'    => 'DATETIME',
             );
+            $has_date_filter = true;
         }
 
         if (!empty($filters['batch_id'])) {
@@ -66,6 +62,11 @@ class DCoupons_Export {
                 'key'     => '_dcoupons_batch',
                 'value'   => sanitize_text_field($filters['batch_id']),
                 'compare' => '=',
+            );
+        } elseif (!$has_date_filter) {
+            $args['meta_query'][] = array(
+                'key'     => '_dcoupons_batch',
+                'compare' => 'EXISTS',
             );
         }
 

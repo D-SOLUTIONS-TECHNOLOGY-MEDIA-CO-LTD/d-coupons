@@ -76,6 +76,86 @@ h1 {
     width: 140px;
 }
 
+/* jQuery UI Datepicker override */
+.ui-datepicker {
+    background: #fff;
+    border: 1px solid #ccd0d4;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    padding: 8px;
+    z-index: 9999 !important;
+    font-size: 13px;
+    width: 260px;
+}
+.ui-datepicker-header {
+    background: #0073aa;
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.ui-datepicker-header select {
+    background: #fff;
+    color: #333;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    padding: 2px 4px;
+    font-size: 12px;
+}
+.ui-datepicker-prev,
+.ui-datepicker-next {
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 3px;
+}
+.ui-datepicker-prev:hover,
+.ui-datepicker-next:hover {
+    background: rgba(255,255,255,0.2);
+}
+.ui-datepicker table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+}
+.ui-datepicker th {
+    padding: 4px;
+    text-align: center;
+    font-weight: 600;
+    color: #666;
+    font-size: 12px;
+    width: auto;
+}
+.ui-datepicker td {
+    padding: 2px;
+    text-align: center;
+}
+.ui-datepicker td a,
+.ui-datepicker td span {
+    display: block;
+    padding: 4px;
+    text-decoration: none;
+    color: #333;
+    border-radius: 3px;
+}
+.ui-datepicker td a:hover {
+    background: #e6f3ff;
+    color: #0073aa;
+}
+.ui-datepicker .ui-datepicker-today a {
+    background: #f0f0f1;
+    font-weight: 600;
+}
+.ui-datepicker .ui-state-active {
+    background: #0073aa !important;
+    color: #fff !important;
+}
+.ui-datepicker .ui-state-disabled span {
+    color: #ccc;
+}
+
 .dcoupons-export-actions {
     display: flex;
     align-items: center;
