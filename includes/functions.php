@@ -119,6 +119,18 @@ function dcoupons_format_currency($amount) {
 }
 
 /**
+ * Get coupon status key (machine-readable)
+ */
+function dcoupons_get_coupon_status_key($coupon) {
+    if (!$coupon || !$coupon->get_id()) return 'unknown';
+    if ($coupon->get_date_expires() && $coupon->get_date_expires()->getTimestamp() < time()) return 'expired';
+    $limit = $coupon->get_usage_limit();
+    if ($limit > 0 && $coupon->get_usage_count() >= $limit) return 'exhausted';
+    if ($coupon->get_usage_count() > 0) return 'used';
+    return 'active';
+}
+
+/**
  * Get coupon status text
  */
 function dcoupons_get_coupon_status_text($coupon) {

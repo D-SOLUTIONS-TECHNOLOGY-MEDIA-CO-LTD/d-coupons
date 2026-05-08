@@ -156,4 +156,78 @@ jQuery(document).ready(function($) {
             window.location.href = baseUrl + '&' + params;
         });
     }
+
+    // === Reconciliation Page ===
+    if ($('#dcoupons-recon-filters').length) {
+        if ($.fn.datepicker) {
+            $('#dcoupons-recon-filters .dcoupons-datepicker').datepicker({
+                dateFormat: 'yy-mm-dd',
+                changeMonth: true,
+                changeYear: true,
+                maxDate: 0
+            });
+        }
+
+        $('#dcoupons-recon-preview-btn').click(function() {
+            var $btn = $(this).prop('disabled', true).text('Đang tải...');
+
+            $.post(dcoupons_ajax.ajax_url, {
+                action: 'dcoupons_reconciliation_preview',
+                nonce: dcoupons_ajax.nonce,
+                date_type: $('#recon-date-type').val(),
+                date_from: $('#recon-date-from').val(),
+                date_to: $('#recon-date-to').val(),
+                prefix: $('#recon-prefix').val(),
+                status: $('#recon-status').val()
+            }, function(response) {
+                $btn.prop('disabled', false).text('Xem trước');
+                if (!response || !response.success) {
+                    alert((response && response.data) ? response.data : 'Lỗi không xác định');
+                    return;
+                }
+
+                var data = response.data;
+                $('#dcoupons-recon-preview-total').text('(' + data.count + ' bản ghi)');
+                $('#dcoupons-recon-count').text(data.count + ' bản ghi tìm thấy');
+
+                var $tbody = $('#dcoupons-recon-preview-table tbody').empty();
+                if (data.sample.length === 0) {
+                    $tbody.append('<tr><td colspan="7">Không tìm thấy bản ghi nào.</td></tr>');
+                    $('#dcoupons-recon-export-btn').prop('disabled', true);
+                } else {
+                    $.each(data.sample, function(i, row) {
+                        var $row = $('<tr>');
+                        $row.append($('<td>').append($('<code>').text(row.coupon_code)));
+                        $row.append($('<td>').text('#' + row.order_id));
+                        $row.append($('<td>').text(row.order_date));
+                        $row.append($('<td>').text(row.order_total));
+                        $row.append($('<td>').text(row.discount_amount));
+                        $row.append($('<td>').text(row.customer_name));
+                        $row.append($('<td>').text(row.order_status));
+                        $tbody.append($row);
+                    });
+                    if (data.count > 5) {
+                        $tbody.append('<tr><td colspan="7"><em>... và ' + (data.count - 5) + ' bản ghi khác</em></td></tr>');
+                    }
+                    $('#dcoupons-recon-export-btn').prop('disabled', false);
+                }
+                $('#dcoupons-recon-preview-result').show();
+            }).fail(function(xhr) {
+                $btn.prop('disabled', false).text('Xem trước');
+                alert('Lỗi kết nối (HTTP ' + xhr.status + ')');
+            });
+        });
+
+        $('#dcoupons-recon-export-btn').click(function() {
+            var params = $.param({
+                date_type: $('#recon-date-type').val(),
+                date_from: $('#recon-date-from').val(),
+                date_to: $('#recon-date-to').val(),
+                prefix: $('#recon-prefix').val(),
+                status: $('#recon-status').val(),
+                _wpnonce: $('#dcoupons-recon-nonce').val()
+            });
+            window.location.href = $('#dcoupons-recon-base-url').val() + '&' + params;
+        });
+    }
 });

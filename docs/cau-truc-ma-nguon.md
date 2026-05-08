@@ -14,12 +14,14 @@ d-coupons/
 │   ├── class-dcoupons-core.php    # Logic nghiệp vụ chính
 │   ├── class-dcoupons-admin.php   # Đăng ký menu, xử lý form, enqueue assets
 │   ├── class-dcoupons-ajax.php    # AJAX handlers (check product, preview format)
-│   └── class-dcoupons-export.php  # Logic export: lọc, preview, stream CSV
+│   ├── class-dcoupons-export.php  # Logic export: lọc, preview, stream CSV
+│   └── class-dcoupons-reconciliation.php # Logic đối chiếu: lọc, preview, stream CSV
 ├── templates/
 │   ├── admin-main.php             # Template trang tạo voucher
 │   ├── admin-update.php           # Template trang cập nhật coupon
 │   ├── admin-export.php           # Template trang export
 │   ├── admin-history.php          # Template trang lịch sử
+│   ├── admin-reconciliation.php   # Template trang đối chiếu đơn
 │   └── dashboard-widget.php       # Template widget thống kê
 └── docs/
     ├── huong-dan-su-dung.md       # Hướng dẫn sử dụng
@@ -55,6 +57,12 @@ d-coupons/
 - `get_available_batches()` — Lấy danh sách batch đã tạo
 - `ajax_preview()` — AJAX trả về count + 5 mẫu
 - `handle_csv_download()` — Stream CSV trực tiếp qua `php://output`
+
+### DCoupons_Reconciliation (`class-dcoupons-reconciliation.php`)
+- `query_usage()` — Query lần sử dụng coupon trong đơn hàng (hỗ trợ HPOS + legacy)
+- `build_row()` — Xây dựng dòng dữ liệu CSV từ WC_Order và WC_Coupon
+- `ajax_preview()` — AJAX trả về count + 5 mẫu đối chiếu
+- `handle_csv_download()` — Stream CSV chi tiết 1 coupon = 1 dòng trực tiếp
 
 ## Database
 

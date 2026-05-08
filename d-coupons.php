@@ -127,6 +127,7 @@ class DCoupons_Plugin {
             require_once DCOUPONS_PLUGIN_PATH . 'includes/class-dcoupons-admin.php';
             require_once DCOUPONS_PLUGIN_PATH . 'includes/class-dcoupons-ajax.php';
             require_once DCOUPONS_PLUGIN_PATH . 'includes/class-dcoupons-export.php';
+            require_once DCOUPONS_PLUGIN_PATH . 'includes/class-dcoupons-reconciliation.php';
         }
     }
 
@@ -142,6 +143,7 @@ class DCoupons_Plugin {
             DCoupons_Admin::instance();
             DCoupons_Ajax::instance();
             DCoupons_Export::instance();
+            DCoupons_Reconciliation::instance();
         }
     }
 

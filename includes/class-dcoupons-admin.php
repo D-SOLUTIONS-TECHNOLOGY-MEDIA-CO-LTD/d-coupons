@@ -76,6 +76,16 @@ class DCoupons_Admin {
             'd-coupons-history',
             array($this, 'history_page')
         );
+
+        // Sub menu - Reconciliation
+        add_submenu_page(
+            'woocommerce',
+            __('Đối Chiếu Đơn Hàng', 'd-coupons'),
+            __('└ Đối Chiếu Đơn', 'd-coupons'),
+            'manage_woocommerce',
+            'd-coupons-reconciliation',
+            array($this, 'reconciliation_page')
+        );
     }
     
     /**
@@ -95,8 +105,8 @@ class DCoupons_Admin {
             DCOUPONS_VERSION
         );
 
-        // jQuery UI Datepicker for export page
-        if (strpos($hook, 'd-coupons-export') !== false) {
+        // jQuery UI Datepicker for export + reconciliation pages
+        if (strpos($hook, 'd-coupons-export') !== false || strpos($hook, 'd-coupons-reconciliation') !== false) {
             wp_enqueue_script('jquery-ui-datepicker');
         }
 
@@ -160,6 +170,13 @@ class DCoupons_Admin {
      */
     public function history_page() {
         include DCOUPONS_PLUGIN_PATH . 'templates/admin-history.php';
+    }
+
+    /**
+     * Reconciliation page - Đối chiếu đơn hàng
+     */
+    public function reconciliation_page() {
+        include DCOUPONS_PLUGIN_PATH . 'templates/admin-reconciliation.php';
     }
     
     /**

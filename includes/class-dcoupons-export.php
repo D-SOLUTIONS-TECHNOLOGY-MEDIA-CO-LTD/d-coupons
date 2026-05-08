@@ -74,7 +74,7 @@ class DCoupons_Export {
         if (!empty($filters['status']) && $filters['status'] !== 'all') {
             $coupon_ids = array_filter($coupon_ids, function ($id) use ($filters) {
                 $coupon = new WC_Coupon($id);
-                return $this->get_coupon_status_key($coupon) === $filters['status'];
+                return dcoupons_get_coupon_status_key($coupon) === $filters['status'];
             });
             $coupon_ids = array_values($coupon_ids);
         }
@@ -151,22 +151,6 @@ class DCoupons_Export {
             $result['order_statuses'] = implode(', ', $statuses);
         }
         return $result;
-    }
-
-    private function get_coupon_status_key($coupon) {
-        $expiry = $coupon->get_date_expires();
-        if ($expiry && $expiry->getTimestamp() < time()) {
-            return 'expired';
-        }
-        $limit = $coupon->get_usage_limit();
-        $used  = $coupon->get_usage_count();
-        if ($limit > 0 && $used >= $limit) {
-            return 'exhausted';
-        }
-        if ($used > 0) {
-            return 'used';
-        }
-        return 'active';
     }
 
     public function ajax_preview() {

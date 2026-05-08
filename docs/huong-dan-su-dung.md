@@ -6,9 +6,10 @@
 2. [Tạo Voucher](#1-tạo-voucher)
 3. [Cập nhật Coupon](#2-cập-nhật-coupon)
 4. [Export mã Coupon](#3-export-mã-coupon)
-5. [Lịch sử tạo Coupon](#4-lịch-sử-tạo-coupon)
-6. [Dashboard Widget](#5-dashboard-widget)
-7. [Tùy chỉnh nâng cao](#tùy-chỉnh-nâng-cao)
+5. [Đối Chiếu Đơn Hàng](#4-đối-chiếu-đơn-hàng)
+6. [Lịch sử tạo Coupon](#5-lịch-sử-tạo-coupon)
+7. [Dashboard Widget](#6-dashboard-widget)
+8. [Tùy chỉnh nâng cao](#tùy-chỉnh-nâng-cao)
 
 ---
 
@@ -116,7 +117,36 @@ Mã Coupon | Loại giảm giá | Giá trị | Hết hạn | Đã sử dụng | 
 
 ---
 
-## 4. Lịch Sử Tạo Coupon
+## 4. Đối Chiếu Đơn Hàng
+
+**Đường dẫn:** WooCommerce > Đối Chiếu Đơn
+
+Xuất chi tiết lần sử dụng coupon trong từng đơn hàng, với thông tin đầy đủ: số tiền giảm giá thực tế, thông tin khách hàng, trạng thái đơn hàng.
+
+### Bộ lọc
+
+| Bộ lọc | Mô tả |
+|--------|-------|
+| Loại ngày | Ngày đặt hàng (mặc định) hoặc ngày tạo coupon |
+| Khoảng ngày | Lọc theo ngày tạo hoặc ngày sử dụng (từ ngày — đến ngày) |
+| Prefix | Tìm coupon theo prefix (VD: `Momo_100`) |
+| Trạng thái | Tất cả / Có thể sử dụng / Đã sử dụng / Đã hết hạn / Đã hết lượt |
+
+### Quy trình
+
+1. Chọn bộ lọc mong muốn
+2. Nhấn **"Xem trước"** để xem số lượng và mẫu 5 dòng đầu tiên
+3. Nhấn **"Export CSV"** để tải file CSV
+
+### Cột trong file CSV (12 cột)
+
+Mã Coupon | Loại giảm giá | Giá trị coupon | Mã đơn hàng | Ngày đặt hàng | Tổng đơn hàng | Số tiền giảm | Tên khách hàng | Email khách hàng | Trạng thái đơn | Batch | Trạng thái coupon
+
+**Lưu ý:** Mỗi dòng = 1 lần sử dụng 1 coupon trong 1 đơn hàng. Nếu 1 đơn hàng dùng 2 coupon, sẽ có 2 dòng cho đơn hàng đó.
+
+---
+
+## 5. Lịch Sử Tạo Coupon
 
 **Đường dẫn:** WooCommerce > Lịch Sử
 
@@ -134,7 +164,7 @@ Có phân trang khi số lượng bản ghi lớn (20 bản ghi/trang).
 
 ---
 
-## 5. Dashboard Widget
+## 6. Dashboard Widget
 
 Widget "D-Coupons Thống Kê" hiển thị trên trang chính WordPress Admin (Dashboard):
 
