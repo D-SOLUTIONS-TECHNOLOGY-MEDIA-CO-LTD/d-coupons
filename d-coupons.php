@@ -2,8 +2,8 @@
 /**
  * Plugin Name: D-Coupons
  * Plugin URI: https://d-solutions.vn
- * Description: Hệ thống tạo và quản lý voucher WooCommerce tự động với khả năng tùy biến cao.
- * Version: 1.1.0
+ * Description: Hệ thống tạo và quản lý voucher WooCommerce tự động với khả năng tùy biến cao. Hỗ trợ coupon độc quyền theo sản phẩm (chỉ áp dụng khi giỏ chỉ chứa 1 sản phẩm).
+ * Version: 1.2.0
  * Author: Bui Thuc Dong
  * Author URI: https://d-solutions.vn
  * Text Domain: d-coupons
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('DCOUPONS_VERSION', '1.1.0');
+define('DCOUPONS_VERSION', '1.2.0');
 define('DCOUPONS_PLUGIN_FILE', __FILE__);
 define('DCOUPONS_PLUGIN_BASENAME', plugin_basename(__FILE__));
 define('DCOUPONS_PLUGIN_PATH', plugin_dir_path(__FILE__));
