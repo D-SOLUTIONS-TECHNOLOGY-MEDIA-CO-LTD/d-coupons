@@ -19,6 +19,10 @@ class DCoupons_Ajax {
     public function check_product() {
         check_ajax_referer('dcoupons_ajax', 'nonce');
 
+        if (!current_user_can('manage_woocommerce')) {
+            wp_send_json_error(__('Bạn không có quyền thực hiện thao tác này.', 'd-coupons'));
+        }
+
         $product_id = intval($_POST['product_id']);
         $exists = dcoupons_product_exists($product_id);
 
@@ -31,6 +35,10 @@ class DCoupons_Ajax {
 
     public function preview_format() {
         check_ajax_referer('dcoupons_ajax', 'nonce');
+
+        if (!current_user_can('manage_woocommerce')) {
+            wp_send_json_error(__('Bạn không có quyền thực hiện thao tác này.', 'd-coupons'));
+        }
 
         $prefix = sanitize_text_field($_POST['prefix']);
         $separator = sanitize_text_field($_POST['separator']);
