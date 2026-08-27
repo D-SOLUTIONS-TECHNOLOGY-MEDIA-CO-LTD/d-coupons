@@ -30,6 +30,7 @@ class DCoupons_Core {
         add_action('wp_dashboard_setup', array($this, 'add_dashboard_widget'));
         add_action('admin_notices', array($this, 'bulk_action_notices'));
         add_filter('admin_footer_text', array($this, 'admin_footer_text'));
+        add_action('admin_init', array($this, 'handle_core_csv_download'));
         add_filter('woocommerce_coupon_is_valid', array($this, 'validate_exclusive_product'), 10, 3);
     }
 
@@ -43,24 +44,40 @@ class DCoupons_Core {
 
         $this->check_rate_limit();
 
-        $created_coupons = [];
-        $batch_id = date('Y-m-d_H-i-s');
-
-        foreach ($configs as $index => $config) {
+        // Validate toàn bộ config TRƯỚC khi tạo bất kỳ coupon nào,
+        // tránh tạo dở dang rồi wp_die giữa chừng.
+        foreach ($configs as $config) {
             $errors = $this->validate_config($config);
             if (!empty($errors)) {
                 wp_die('Config validation failed: ' . implode(', ', $errors));
             }
+        }
 
+        $created_coupons = [];
+        $batch_id = date('Y-m-d_H-i-s');
+        // Các mã đã sinh trong batch hiện tại — chống trùng nội bộ request,
+        // không phụ thuộc thời điểm invalidate cache của WooCommerce.
+        $batch_codes = [];
+
+        foreach ($configs as $index => $config) {
             for ($i = 1; $i <= $config['quantity']; $i++) {
                 $random_code = dcoupons_generate_random_string($config['code_length']);
                 $coupon_code = $config['prefix'] . $config['separator'] . $random_code;
 
+                // Bảo đảm mã không trùng (wc_get_coupon_id_by_code thay cho
+                // get_page_by_title() đã deprecated từ WP 6.2), đồng thời tránh
+                // trùng với mã vừa tạo trong batch này.
                 $attempts = 0;
-                while (get_page_by_title($coupon_code, OBJECT, 'shop_coupon') && $attempts < 10) {
+                while ((isset($batch_codes[$coupon_code]) || wc_get_coupon_id_by_code($coupon_code)) && $attempts < 10) {
                     $random_code = dcoupons_generate_random_string($config['code_length']);
                     $coupon_code = $config['prefix'] . $config['separator'] . $random_code;
                     $attempts++;
+                }
+
+                // Vẫn trùng sau 10 lần thử → bỏ qua, không tạo mã trùng.
+                if (isset($batch_codes[$coupon_code]) || wc_get_coupon_id_by_code($coupon_code)) {
+                    dcoupons_log("Bỏ qua mã trùng sau {$attempts} lần thử: {$coupon_code}", 'warning');
+                    continue;
                 }
 
                 $coupon = new WC_Coupon();
@@ -106,6 +123,7 @@ class DCoupons_Core {
                 $coupon_id = $coupon->save();
 
                 if ($coupon_id) {
+                    $batch_codes[$coupon_code] = true;
                     $created_coupons[] = [
                         'code' => $coupon_code,
                         'amount' => $config['amount'],
@@ -144,7 +162,8 @@ class DCoupons_Core {
         foreach ($coupons as $coupon_post) {
             $coupon_code = $coupon_post->post_title;
 
-            if (strpos($coupon_code, $coupon_prefix) === 0) {
+            // stripos: WooCommerce lưu mã dạng chữ thường; so khớp không phân biệt hoa/thường.
+            if (stripos($coupon_code, $coupon_prefix) === 0) {
                 $coupon = new WC_Coupon($coupon_post->ID);
 
                 $current_products = $coupon->get_product_ids();
@@ -169,25 +188,64 @@ class DCoupons_Core {
     }
 
     /**
-     * Export coupons ra file CSV
+     * Chuẩn bị export coupons ra CSV.
+     * Không ghi file vào thư mục public (tránh rò rỉ mã coupon qua URL đoán được).
+     * Lưu tập coupon vào transient và trả về URL tải xuống có nonce; luồng tải
+     * thực tế do handle_core_csv_download() stream qua php://output.
      */
     public function export_to_csv($coupons, $filename_prefix = 'dcoupons') {
-        $upload_dir = wp_upload_dir();
-        $file_name = $filename_prefix . '_' . date('Y-m-d_H-i-s') . '.csv';
-        $file_path = $upload_dir['path'] . '/' . $file_name;
+        $token = wp_generate_password(20, false);
 
-        $file = fopen($file_path, 'w');
+        set_transient('dcoupons_dl_' . $token, array(
+            'coupons' => $coupons,
+            'prefix'  => sanitize_file_name($filename_prefix ?: 'dcoupons'),
+        ), HOUR_IN_SECONDS);
 
-        fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+        return add_query_arg(array(
+            'dcoupons_core_csv' => 1,
+            'token'             => $token,
+            '_wpnonce'          => wp_create_nonce('dcoupons_core_csv'),
+        ), admin_url('admin.php'));
+    }
 
-        fputcsv($file, ['Coupon Code', 'Amount', 'Type', 'Discount Type', 'Expiry Date', 'Assigned Product ID', 'Status']);
+    /**
+     * Stream file CSV tải xuống (nonce + capability + token transient).
+     */
+    public function handle_core_csv_download() {
+        if (!isset($_GET['dcoupons_core_csv'])) {
+            return;
+        }
+        if (!wp_verify_nonce($_GET['_wpnonce'] ?? '', 'dcoupons_core_csv')) {
+            wp_die(__('Phiên làm việc hết hạn. Vui lòng tải lại trang.', 'd-coupons'));
+        }
+        if (!current_user_can('manage_woocommerce')) {
+            wp_die(__('Bạn không có quyền thực hiện thao tác này.', 'd-coupons'));
+        }
 
-        foreach ($coupons as $coupon) {
+        $token = isset($_GET['token']) ? sanitize_text_field($_GET['token']) : '';
+        $data  = $token ? get_transient('dcoupons_dl_' . $token) : false;
+        if (!$data || empty($data['coupons'])) {
+            wp_die(__('Liên kết tải xuống đã hết hạn hoặc không hợp lệ.', 'd-coupons'));
+        }
+        delete_transient('dcoupons_dl_' . $token);
+
+        $filename = ($data['prefix'] ?: 'dcoupons') . '_' . wp_date('Y-m-d_H-i-s') . '.csv';
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        $output = fopen('php://output', 'w');
+        fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
+        fputcsv($output, ['Coupon Code', 'Amount', 'Type', 'Discount Type', 'Expiry Date', 'Assigned Product ID', 'Status']);
+
+        foreach ($data['coupons'] as $coupon) {
             $coupon_obj = new WC_Coupon($coupon['id']);
             $expiry = $coupon_obj->get_date_expires();
             $expiry_formatted = $expiry ? $expiry->date('d/m/Y') : 'Không giới hạn';
 
-            fputcsv($file, [
+            fputcsv($output, array_map('dcoupons_csv_escape', [
                 $coupon['code'],
                 number_format($coupon['amount']),
                 $coupon['type'],
@@ -195,12 +253,11 @@ class DCoupons_Core {
                 $expiry_formatted,
                 $coupon['assigned_product'] ?: 'Tất cả sản phẩm',
                 'Active'
-            ]);
+            ]));
         }
 
-        fclose($file);
-
-        return $upload_dir['url'] . '/' . $file_name;
+        fclose($output);
+        exit;
     }
 
     public function add_custom_columns($columns) {
@@ -244,8 +301,8 @@ class DCoupons_Core {
 
         if ($doaction === 'dcoupons_export_selected') {
             $coupons = $this->prepare_selected_coupons($post_ids);
-            $file_url = $this->export_to_csv($coupons, 'selected_coupons');
-            $redirect_to = add_query_arg('dcoupons_exported', count($post_ids), $redirect_to);
+            // Trả về URL tải xuống có nonce; redirect thẳng để trình duyệt tải file.
+            $redirect_to = $this->export_to_csv($coupons, 'selected_coupons');
         }
 
         return $redirect_to;
@@ -341,7 +398,7 @@ class DCoupons_Core {
 
     public function admin_footer_text($text) {
         $current_screen = get_current_screen();
-        if (strpos($current_screen->id, 'd-coupons') !== false) {
+        if ($current_screen && strpos($current_screen->id, 'd-coupons') !== false) {
             return $text . ' | <em>D-Coupons v' . DCOUPONS_VERSION . ' - Powered by AI Assistant</em>';
         }
         return $text;

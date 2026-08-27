@@ -215,7 +215,7 @@ class DCoupons_Admin {
                 $created = $core->create_bulk_coupons($configs, $assign_product_id);
                 
                 if ($created) {
-                    $file_url = $core->export_to_csv($created, sanitize_text_field($_POST['filename_prefix']));
+                    $file_url = $core->export_to_csv($created, sanitize_text_field($_POST['filename_prefix'] ?? 'dcoupons') ?: 'dcoupons');
                     
                     $first_config_count = 0;
                     foreach ($created as $coupon) {
@@ -228,7 +228,7 @@ class DCoupons_Admin {
                     if ($first_config_count > 0) {
                         $message .= sprintf(__(' Đã gán %d voucher đầu tiên cho sản phẩm ID: %d', 'd-coupons'), $first_config_count, $assign_product_id);
                     }
-                    $message .= sprintf(__(' <a href="%s" target="_blank" class="button button-primary">Download File CSV</a>', 'd-coupons'), $file_url);
+                    $message .= sprintf(__(' <a href="%s" target="_blank" class="button button-primary">Download File CSV</a>', 'd-coupons'), esc_url($file_url));
                     
                     $this->add_admin_notice($message, 'success');
                 }
@@ -304,7 +304,7 @@ class DCoupons_Admin {
         // Debug notice
         if (defined('WP_DEBUG') && WP_DEBUG) {
             $current_screen = get_current_screen();
-            if (strpos($current_screen->id, 'd-coupons') !== false) {
+            if ($current_screen && strpos($current_screen->id, 'd-coupons') !== false) {
                 echo '<div class="notice notice-info"><p><strong>' . __('Debug mode:', 'd-coupons') . '</strong> ' . __('D-Coupons đang chạy ở chế độ debug', 'd-coupons') . '</p></div>';
             }
         }
