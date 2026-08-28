@@ -239,7 +239,7 @@ class DCoupons_Export {
             $batch       = $coupon->get_meta('_dcoupons_batch');
             $order_info  = $this->get_coupon_order_info($coupon);
 
-            fputcsv($output, array(
+            fputcsv($output, array_map('dcoupons_csv_escape', array(
                 $coupon->get_code(),
                 $discount_types[$coupon->get_discount_type()] ?? $coupon->get_discount_type(),
                 $coupon->get_discount_type() === 'percent'
@@ -253,7 +253,7 @@ class DCoupons_Export {
                 $order_info['order_statuses'],
                 $batch ?: '-',
                 $created ? wp_date('d/m/Y H:i', strtotime($created)) : '-',
-            ));
+            )));
         }
 
         fclose($output);

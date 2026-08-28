@@ -178,7 +178,7 @@ class DCoupons_Reconciliation {
 
         foreach ($rows as $raw) {
             $data = $this->build_row($raw);
-            if ($data) fputcsv($out, array_values($data));
+            if ($data) fputcsv($out, array_map('dcoupons_csv_escape', array_values($data)));
         }
 
         fclose($out);

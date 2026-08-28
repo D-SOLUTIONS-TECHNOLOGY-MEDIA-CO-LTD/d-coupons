@@ -119,6 +119,19 @@ function dcoupons_format_currency($amount) {
 }
 
 /**
+ * Escape a value for safe CSV output (chống CSV/formula injection).
+ * Thêm dấu nháy đơn ở đầu ô bắt đầu bằng = + - @ hoặc ký tự điều khiển
+ * để Excel/LibreOffice không thực thi như công thức.
+ */
+function dcoupons_csv_escape($value) {
+    $value = (string) $value;
+    if ($value !== '' && in_array($value[0], array('=', '+', '-', '@', "\t", "\r"), true)) {
+        return "'" . $value;
+    }
+    return $value;
+}
+
+/**
  * Get coupon status key (machine-readable)
  */
 function dcoupons_get_coupon_status_key($coupon) {
@@ -205,61 +218,6 @@ function dcoupons_get_batch_stats($batch_id) {
         'total_amount' => $total_amount,
         'usage_rate' => $total > 0 ? round(($used / $total) * 100, 1) : 0
     );
-}
-
-/**
- * Export selected coupons to CSV
- */
-function dcoupons_export_selected_coupons($coupon_ids, $filename = 'selected_coupons') {
-    if (empty($coupon_ids)) {
-        return false;
-    }
-    
-    $upload_dir = wp_upload_dir();
-    $file_name = $filename . '_' . date('Y-m-d_H-i-s') . '.csv';
-    $file_path = $upload_dir['path'] . '/' . $file_name;
-    
-    $file = fopen($file_path, 'w');
-    
-    // UTF-8 BOM for Excel
-    fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
-    
-    // Headers
-    fputcsv($file, array(
-        __('Mã Coupon', 'd-coupons'),
-        __('Loại giảm giá', 'd-coupons'),
-        __('Giá trị', 'd-coupons'),
-        __('Hết hạn', 'd-coupons'),
-        __('Đã sử dụng', 'd-coupons'),
-        __('Giới hạn', 'd-coupons'),
-        __('Trạng thái', 'd-coupons')
-    ));
-    
-    // Data
-    foreach ($coupon_ids as $coupon_id) {
-        $coupon = new WC_Coupon($coupon_id);
-        
-        if (!$coupon->get_id()) {
-            continue;
-        }
-        
-        $expiry = $coupon->get_date_expires();
-        $expiry_text = $expiry ? $expiry->date('d/m/Y') : __('Không giới hạn', 'd-coupons');
-        
-        fputcsv($file, array(
-            $coupon->get_code(),
-            dcoupons_get_discount_type_options()[$coupon->get_discount_type()] ?? $coupon->get_discount_type(),
-            $coupon->get_discount_type() === 'percent' ? $coupon->get_amount() . '%' : dcoupons_format_currency($coupon->get_amount()),
-            $expiry_text,
-            $coupon->get_usage_count(),
-            $coupon->get_usage_limit() ?: __('Không giới hạn', 'd-coupons'),
-            dcoupons_get_coupon_status_text($coupon)
-        ));
-    }
-    
-    fclose($file);
-    
-    return $upload_dir['url'] . '/' . $file_name;
 }
 
 /**
