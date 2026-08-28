@@ -1,4 +1,4 @@
-# Hướng Dẫn Sử Dụng D-Coupons v1.1.0
+# Hướng Dẫn Sử Dụng D-Coupons v1.2.0
 
 ## Mục lục
 

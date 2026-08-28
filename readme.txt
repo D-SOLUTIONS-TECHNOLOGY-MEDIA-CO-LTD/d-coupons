@@ -5,7 +5,7 @@ Tags: woocommerce, coupons, voucher, bulk, discount, export
 Requires at least: 5.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.1
 WC requires at least: 5.0
 WC tested up to: 9.0
 License: GPLv2 or later
@@ -26,10 +26,12 @@ D-Coupons là plugin giúp tạo hàng loạt mã voucher (coupon) cho WooCommer
 * **Export CSV nâng cao** — Lọc theo ngày, batch, prefix, trạng thái rồi xuất CSV
 * **Lịch sử tạo coupon** — Xem lại toàn bộ lịch sử tạo voucher với phân trang
 * **Dashboard widget** — Thống kê nhanh ngay trên trang chính WordPress
+* **Coupon độc quyền theo sản phẩm** — Voucher CHỈ áp dụng khi giỏ hàng chỉ chứa đúng 1 sản phẩm (không kèm sản phẩm/combo khác); hữu ích cho campaign trợ giá ship theo từng sản phẩm
 * **Real-time preview** — Xem trước format mã voucher trước khi tạo
 * **AJAX validation** — Kiểm tra sản phẩm tồn tại ngay khi nhập ID
 * **Rate limiting** — Bảo vệ chống tạo liên tục không kiểm soát
 * **HPOS compatible** — Tương thích WooCommerce High-Performance Order Storage
+* **Export an toàn** — Tải CSV qua stream có nonce, không ghi file công khai; chống CSV injection
 
 = Yêu cầu =
 
@@ -70,6 +72,16 @@ Mặc định 30 giây giữa các lần tạo batch. Tùy chỉnh:
 `add_filter('dcoupons_rate_limit_interval', function() { return 60; });`
 
 == Changelog ==
+
+= 1.2.1 =
+* Làm rõ nhãn loại giảm giá khi tạo coupon: phân biệt "/ đơn" (giảm cố định 1 lần, KHÔNG nhân số lượng) và "/ mỗi SP" (nhân mức giảm theo số lượng sản phẩm) — tránh chọn nhầm fixed_product cho voucher đáng lẽ giảm 1 lần/đơn
+* Thêm ghi chú hướng dẫn dưới ô chọn loại giảm giá (vd voucher SIM 20k/đơn nên chọn loại "/ đơn")
+
+= 1.2.0 =
+* Thêm coupon độc quyền theo sản phẩm: voucher chỉ áp dụng khi giỏ hàng chỉ chứa đúng sản phẩm được chỉ định (không kèm sản phẩm/combo khác) — enforce qua hook woocommerce_coupon_is_valid, hoạt động cả ở giỏ hàng, đơn hàng wp-admin và REST; biến thể được quy về sản phẩm cha
+* Bảo mật: export CSV chuyển sang stream có nonce + token dùng-một-lần thay vì ghi file vào thư mục công khai; chống CSV/formula injection cho toàn bộ file xuất
+* Logic: validate toàn bộ cấu hình trước khi tạo coupon; thay get_page_by_title (deprecated) bằng wc_get_coupon_id_by_code và bỏ qua mã trùng thay vì tạo trùng; so khớp prefix không phân biệt hoa/thường khi cập nhật
+* Độ bền: guard get_current_screen null; thêm quyền manage_woocommerce cho AJAX kiểm tra sản phẩm và preview
 
 = 1.1.0 =
 * Thêm trang Export mã coupon với bộ lọc (ngày, batch, prefix, trạng thái)

@@ -202,7 +202,8 @@ class DCoupons_Admin {
                         'individual_use' => isset($config['individual_use']),
                         'minimum_amount' => floatval($config['minimum_amount']),
                         'code_length' => intval($config['code_length']) ?: 6,
-                        'separator' => sanitize_text_field($config['separator']) ?: '_'
+                        'separator' => sanitize_text_field($config['separator']) ?: '_',
+                        'exclusive_product_id' => intval($config['exclusive_product_id'] ?? 0)
                     ];
                 }
             }

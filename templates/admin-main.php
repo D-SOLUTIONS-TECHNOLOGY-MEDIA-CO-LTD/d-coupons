@@ -48,6 +48,9 @@
                                     <option value="<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?></option>
                                 <?php endforeach; ?>
                             </select>
+                            <p class="description">
+                                <?php _e('Ví dụ voucher SIM giảm 20k/đơn → chọn loại "/ đơn". Loại "/ mỗi SP" sẽ nhân mức giảm theo số lượng sản phẩm trong giỏ (2 SIM = giảm gấp đôi).', 'd-coupons'); ?>
+                            </p>
                         </td>
                     </tr>
                     <tr>
@@ -69,6 +72,13 @@
                     <tr>
                         <th><label><?php _e('Giá trị đơn hàng tối thiểu:', 'd-coupons'); ?></label></th>
                         <td><input type="number" name="configs[0][minimum_amount]" value="0" min="0" step="1000" /></td>
+                    </tr>
+                    <tr>
+                        <th><label><?php _e('Chỉ áp dụng cho sản phẩm (độc quyền):', 'd-coupons'); ?></label></th>
+                        <td>
+                            <input type="number" name="configs[0][exclusive_product_id]" value="" min="0" class="regular-text" />
+                            <p class="description"><?php _e('Nhập Product ID để voucher CHỈ áp dụng khi giỏ hàng chỉ có sản phẩm này (không kèm sản phẩm/combo khác). Ví dụ SIM ID 3333. Để trống = không giới hạn.', 'd-coupons'); ?></p>
+                        </td>
                     </tr>
                     <tr>
                         <th><label><?php _e('Độ dài mã ngẫu nhiên:', 'd-coupons'); ?></label></th>

@@ -31,6 +31,7 @@ class DCoupons_Core {
         add_action('admin_notices', array($this, 'bulk_action_notices'));
         add_filter('admin_footer_text', array($this, 'admin_footer_text'));
         add_action('admin_init', array($this, 'handle_core_csv_download'));
+        add_filter('woocommerce_coupon_is_valid', array($this, 'validate_exclusive_product'), 10, 3);
     }
 
     /**
@@ -104,6 +105,15 @@ class DCoupons_Core {
 
                 if ($index === 0 && !empty($assign_product_id)) {
                     $coupon->set_product_ids(array($assign_product_id));
+                }
+
+                // Coupon độc quyền: chỉ hợp lệ khi giỏ CHỈ có sản phẩm này.
+                // set_product_ids là lớp gia cố native (bắt buộc có SP trong giỏ);
+                // ràng buộc "chỉ có SP này" do validate_exclusive_product() thực thi.
+                if (!empty($config['exclusive_product_id'])) {
+                    $exclusive_id = (int) $config['exclusive_product_id'];
+                    $coupon->set_product_ids(array($exclusive_id));
+                    $coupon->add_meta_data('_dcoupons_exclusive_product_id', $exclusive_id);
                 }
 
                 $coupon->add_meta_data('_dcoupons_created', current_time('mysql'));
@@ -392,6 +402,67 @@ class DCoupons_Core {
             return $text . ' | <em>D-Coupons v' . DCOUPONS_VERSION . ' - Powered by AI Assistant</em>';
         }
         return $text;
+    }
+
+    /**
+     * Ràng buộc coupon độc quyền: chỉ hợp lệ khi MỌI item được tính giảm giá
+     * đều là sản phẩm mục tiêu (_dcoupons_exclusive_product_id). Có sản phẩm/combo
+     * khác → từ chối. Ném Exception để WooCommerce hiển thị thông báo (WC bọc
+     * try/catch quanh filter này ở cả WC_Coupon::is_valid và WC_Discounts).
+     *
+     * Ưu tiên đọc từ WC_Discounts (tham số thứ 3) vì nó bao trùm cả bối cảnh giỏ
+     * hàng LẪN đơn hàng (wp-admin "Sửa đơn → Thêm mã", REST). Chỉ khi được gọi
+     * từ WC_Coupon::is_valid() không kèm context mới fallback về giỏ hàng.
+     *
+     * Biến thể (variation) được quy về ID sản phẩm cha nên mọi biến thể của sản
+     * phẩm mục tiêu đều hợp lệ; combo là ID khác nên bị loại.
+     *
+     * @param bool             $valid
+     * @param WC_Coupon        $coupon
+     * @param WC_Discounts|null $discounts
+     * @return bool
+     */
+    public function validate_exclusive_product($valid, $coupon, $discounts = null) {
+        $exclusive_id = $coupon->get_meta('_dcoupons_exclusive_product_id');
+        if (empty($exclusive_id)) {
+            return $valid;
+        }
+        $exclusive_id = (int) $exclusive_id;
+
+        $product_ids = array();
+
+        if ($discounts instanceof WC_Discounts) {
+            foreach ($discounts->get_items() as $item) {
+                if (empty($item->product)) {
+                    continue;
+                }
+                // get_parent_id() > 0 với variation; = 0 với sản phẩm đơn.
+                $product_ids[] = $item->product->get_parent_id() ?: $item->product->get_id();
+            }
+        } else {
+            $cart = function_exists('WC') ? WC()->cart : null;
+            if (!$cart || $cart->is_empty()) {
+                return $valid;
+            }
+            foreach ($cart->get_cart() as $item) {
+                $product_ids[] = (int) $item['product_id'];
+            }
+        }
+
+        if (empty($product_ids)) {
+            return $valid;
+        }
+
+        foreach ($product_ids as $pid) {
+            if ((int) $pid !== $exclusive_id) {
+                throw new Exception(sprintf(
+                    __('Mã này chỉ áp dụng khi giỏ hàng chỉ có sản phẩm (ID %d) và không kèm bất kỳ sản phẩm hay combo nào khác.', 'd-coupons'),
+                    $exclusive_id
+                ));
+            }
+        }
+
+        return $valid;
     }
 
     private function validate_config($config) {

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-D-Coupons is a WordPress/WooCommerce plugin (PHP) for bulk coupon/voucher creation and management. It adds admin pages under the WooCommerce menu for creating, updating, exporting, and viewing history of coupons. All UI is Vietnamese. Version 1.1.0, requires WordPress 5.0+, WooCommerce 5.0+, PHP 7.4+.
+D-Coupons is a WordPress/WooCommerce plugin (PHP) for bulk coupon/voucher creation and management. It adds admin pages under the WooCommerce menu for creating, updating, exporting, and viewing history of coupons. All UI is Vietnamese. Version 1.2.0, requires WordPress 5.0+, WooCommerce 5.0+, PHP 7.4+.
 
 ## Development Environment
 
@@ -37,6 +37,7 @@ Coupons use WooCommerce's `shop_coupon` post type. D-Coupons adds three post met
 - `_dcoupons_created` — timestamp when created by this plugin
 - `_dcoupons_batch` — batch ID (format: `YYYY-MM-DD_HH-MM-SS`)
 - `_dcoupons_config_index` — which config group in the batch
+- `_dcoupons_exclusive_product_id` — (optional) product ID this coupon is exclusive to; when set, `DCoupons_Core::validate_exclusive_product()` (hooked on `woocommerce_coupon_is_valid`) rejects the coupon unless every cart/order line is that product (variations resolve to their parent)
 
 Custom table `{prefix}_dcoupons_history` stores batch creation history (batch_id, coupon_count, configs JSON, created_by, created_at).
 
