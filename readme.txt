@@ -5,7 +5,7 @@ Tags: woocommerce, coupons, voucher, bulk, discount, export
 Requires at least: 5.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 WC requires at least: 5.0
 WC tested up to: 9.0
 License: GPLv2 or later
@@ -72,6 +72,10 @@ Mặc định 30 giây giữa các lần tạo batch. Tùy chỉnh:
 `add_filter('dcoupons_rate_limit_interval', function() { return 60; });`
 
 == Changelog ==
+
+= 1.2.1 =
+* Làm rõ nhãn loại giảm giá khi tạo coupon: phân biệt "/ đơn" (giảm cố định 1 lần, KHÔNG nhân số lượng) và "/ mỗi SP" (nhân mức giảm theo số lượng sản phẩm) — tránh chọn nhầm fixed_product cho voucher đáng lẽ giảm 1 lần/đơn
+* Thêm ghi chú hướng dẫn dưới ô chọn loại giảm giá (vd voucher SIM 20k/đơn nên chọn loại "/ đơn")
 
 = 1.2.0 =
 * Thêm coupon độc quyền theo sản phẩm: voucher chỉ áp dụng khi giỏ hàng chỉ chứa đúng sản phẩm được chỉ định (không kèm sản phẩm/combo khác) — enforce qua hook woocommerce_coupon_is_valid, hoạt động cả ở giỏ hàng, đơn hàng wp-admin và REST; biến thể được quy về sản phẩm cha
