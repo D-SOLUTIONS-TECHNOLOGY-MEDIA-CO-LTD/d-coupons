@@ -93,11 +93,14 @@ function dcoupons_sanitize_config($config) {
  * Get discount type options
  */
 function dcoupons_get_discount_type_options() {
+    // Label nêu rõ có "nhân theo số lượng" hay không, tránh chọn nhầm:
+    // - loại "/ đơn"     => giảm 1 lần cho cả đơn (KHÔNG nhân số lượng)
+    // - loại "/ mỗi SP"  => WooCommerce NHÂN mức giảm theo số lượng sản phẩm
     return array(
-        'fixed_cart' => __('Giảm cố định (VNĐ)', 'd-coupons'),
-        'percent' => __('Giảm phần trăm (%)', 'd-coupons'),
-        'fixed_product' => __('Giảm cố định cho sản phẩm', 'd-coupons'),
-        'percent_product' => __('Giảm % cho sản phẩm', 'd-coupons')
+        'fixed_cart' => __('Giảm cố định / đơn (VNĐ) — KHÔNG nhân số lượng', 'd-coupons'),
+        'percent' => __('Giảm phần trăm / đơn (%)', 'd-coupons'),
+        'fixed_product' => __('Giảm cố định / mỗi SP (VNĐ) — NHÂN theo số lượng', 'd-coupons'),
+        'percent_product' => __('Giảm phần trăm / mỗi SP (%)', 'd-coupons')
     );
 }
 

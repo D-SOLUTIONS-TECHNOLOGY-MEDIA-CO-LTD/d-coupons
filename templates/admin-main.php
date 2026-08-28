@@ -48,6 +48,9 @@
                                     <option value="<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?></option>
                                 <?php endforeach; ?>
                             </select>
+                            <p class="description">
+                                <?php _e('Ví dụ voucher SIM giảm 20k/đơn → chọn loại "/ đơn". Loại "/ mỗi SP" sẽ nhân mức giảm theo số lượng sản phẩm trong giỏ (2 SIM = giảm gấp đôi).', 'd-coupons'); ?>
+                            </p>
                         </td>
                     </tr>
                     <tr>
